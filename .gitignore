@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+.env
+backend/.env
+frontend/.env
+backend/data/*.db
+backend/data/*.db-*
+backend/data/shards/
+.DS_Store
+*.log
+logs/
+.pids/
+.venv/
+__pycache__/
+.vite/
+scratch/

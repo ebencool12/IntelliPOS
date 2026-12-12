@@ -1,0 +1,18 @@
+{
+  "short_name": "IntelliPOS",
+  "name": "IntelliPOS — Enterprise Local-First POS",
+  "description": "Production-grade offline-first retail checkout system with event-driven delta sync",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192 512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#004b6b",
+  "theme_color": "#006994",
+  "display": "standalone",
+  "orientation": "any",
+  "categories": ["business", "finance", "productivity"]
+}

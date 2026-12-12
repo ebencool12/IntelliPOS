@@ -1,0 +1,15 @@
+{
+  "name": "intellipos",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Intelligent POS with real-time analytics, Mobile Money, and API communications",
+  "scripts": {
+    "start": "./start.sh",
+    "stop": "./stop.sh",
+    "status": "./status.sh",
+    "seed": "npm --prefix backend run seed",
+    "dev:api": "npm --prefix backend run dev",
+    "dev:web": "npm --prefix frontend run dev",
+    "install:all": "npm --prefix backend install && npm --prefix frontend install"
+  }
+}

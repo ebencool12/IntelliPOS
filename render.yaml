@@ -1,0 +1,62 @@
+services:
+  - type: web
+    name: intellipos
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /livez
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5050
+      - key: DATA_DIR
+        value: /app/backend/data
+      - key: WORKERS_COUNT
+        value: 1
+      - key: DB_READ_REPLICAS
+        value: 1
+      - key: JWT_SECRET
+        generateValue: true
+      - key: STORE_NAME
+        value: IntelliPOS
+      - key: CURRENCY
+        value: GHS
+      - key: TAX_RATE
+        value: 0.0
+      - key: PAYMENT_PROVIDER
+        value: mock
+      - key: MOMO_MOCK_MODE
+        value: auto_success
+      # Supabase Cloud Backup & Restore (persists SQLite across Render Free restarts)
+      - key: SUPABASE_URL
+        value: https://utfkfvvrfxtmfuoyrwrl.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_50En74Vyn13ZKbYR8x_gog_OzhwDPNz
+      - key: SUPABASE_BACKUP_BUCKET
+        value: intellipos-backups
+      - key: SUPABASE_BACKUP_INTERVAL_MS
+        value: 60000
+      # Paste your Supabase Secret / service_role key in the Render Dashboard (never commit it!)
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      # Optional live integrations (configure in Render Dashboard if needed):
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: PAYSTACK_PUBLIC_KEY
+        sync: false
+      - key: ARKESEL_API_KEY
+        sync: false
+      - key: ARKESEL_SENDER_ID
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: EMAIL_FROM
+        sync: false

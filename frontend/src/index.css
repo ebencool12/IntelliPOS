@@ -1,0 +1,1172 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-amount: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-ink: #06283d;
+  --color-ink-soft: #114666;
+  --color-forest: #006994;
+  --color-forest-deep: #004b6b;
+  --color-forest-light: #e6f4fa;
+  --color-forest-text: #ffffff;
+  --color-forest-deep-text: #ffffff;
+  --color-forest-readable: #006994;
+  --color-amber: #0ea5e9;
+  --color-amber-bright: #38bdf8;
+  --color-amber-light: #f0f9ff;
+  --color-amber-text: #ffffff;
+  --color-amber-readable: #0284c7;
+  --color-surface: #f5faff;
+  --color-surface-2: #e8f4fc;
+  --color-panel: #ffffff;
+  --color-line: #cfe4f2;
+  --color-muted: #4a6b82;
+  --color-danger: #b42318;
+  --color-danger-light: #fef2f2;
+  --color-success: #0f7a45;
+  --color-success-light: #ecfdf5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background:
+    radial-gradient(1200px 600px at 5% -5%, rgba(var(--color-forest-rgb, 0, 105, 148), 0.08), transparent 55%),
+    radial-gradient(1000px 500px at 95% 5%, rgba(var(--color-amber-rgb, 14, 165, 233), 0.07), transparent 50%),
+    linear-gradient(180deg, #ffffff 0%, var(--color-surface) 45%, #edf6fc 100%);
+  -webkit-font-smoothing: antialiased;
+}
+
+html.dark body {
+  color: var(--color-ink);
+  background:
+    radial-gradient(1200px 600px at 5% -5%, rgba(var(--color-forest-rgb, 0, 105, 148), 0.16), transparent 55%),
+    radial-gradient(1000px 500px at 95% 5%, rgba(var(--color-amber-rgb, 14, 165, 233), 0.14), transparent 50%),
+    linear-gradient(180deg, #04131f 0%, var(--color-surface) 45%, #061b2c 100%);
+}
+
+/* ========================================================================= */
+/* DARK MODE COMPONENT & CONTRAST SUITE                                      */
+/* ========================================================================= */
+
+/* Surface & Panel Adaptations */
+html.dark .bg-white {
+  background-color: var(--color-panel) !important;
+}
+
+html.dark .bg-white\/70,
+html.dark .bg-white\/80,
+html.dark .bg-white\/90,
+html.dark .bg-white\/95 {
+  background-color: rgba(17, 24, 39, 0.92) !important;
+}
+
+html.dark .bg-neutral-50,
+html.dark .bg-slate-50,
+html.dark .bg-gray-50,
+html.dark .bg-neutral-50\/90,
+html.dark .bg-neutral-50\/80,
+html.dark .bg-neutral-50\/70 {
+  background-color: var(--color-surface) !important;
+}
+
+html.dark .bg-neutral-100,
+html.dark .bg-slate-100,
+html.dark .bg-gray-100 {
+  background-color: var(--color-surface-2) !important;
+}
+
+html.dark .border-neutral-200,
+html.dark .border-slate-200,
+html.dark .border-gray-200,
+html.dark .border-neutral-300,
+html.dark .border-slate-300,
+html.dark .border-gray-300 {
+  border-color: var(--color-line) !important;
+}
+
+/* Text Readability & Contrast Overrides */
+html.dark .text-slate-900,
+html.dark .text-neutral-900,
+html.dark .text-gray-900,
+html.dark .text-slate-800,
+html.dark .text-neutral-800,
+html.dark .text-gray-800 {
+  color: #f8fafc !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-neutral-700,
+html.dark .text-gray-700 {
+  color: #e2e8f0 !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-neutral-600,
+html.dark .text-gray-600,
+html.dark .text-slate-500,
+html.dark .text-neutral-500,
+html.dark .text-gray-500 {
+  color: #94a3b8 !important;
+}
+
+/* Specialized Badge & Alert Adaptations */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/80,
+html.dark .bg-emerald-50\/90 {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(16, 185, 129, 0.25) !important;
+}
+
+html.dark .text-emerald-950,
+html.dark .text-emerald-900,
+html.dark .text-emerald-800 {
+  color: #a7f3d0 !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/50,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-50\/80,
+html.dark .bg-amber-50\/90 {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.25) !important;
+}
+
+html.dark .text-amber-950,
+html.dark .text-amber-900,
+html.dark .text-amber-800 {
+  color: #fef08a !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/50,
+html.dark .bg-rose-50\/70,
+html.dark .bg-rose-50\/80,
+html.dark .bg-rose-50\/90 {
+  background-color: rgba(244, 63, 94, 0.12) !important;
+  border-color: rgba(244, 63, 94, 0.25) !important;
+}
+
+html.dark .text-rose-950,
+html.dark .text-rose-900,
+html.dark .text-rose-800 {
+  color: #fecdd3 !important;
+}
+
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/50,
+html.dark .bg-indigo-50\/70,
+html.dark .bg-indigo-50\/80,
+html.dark .bg-indigo-50\/90 {
+  background-color: rgba(99, 102, 241, 0.12) !important;
+  border-color: rgba(99, 102, 241, 0.25) !important;
+}
+
+/* Dark Container Backgrounds */
+html.dark .bg-\[var\(--color-ink\)\],
+html.dark [class*="bg-[var(--color-ink)]"] {
+  background-color: #0b131f !important;
+  color: #ffffff !important;
+}
+
+/* Inputs, Textareas, Selects */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+html.dark textarea,
+html.dark select {
+  background-color: var(--color-surface) !important;
+  color: #f8fafc !important;
+  border-color: var(--color-line) !important;
+}
+
+html.dark input:focus,
+html.dark textarea:focus,
+html.dark select:focus {
+  background-color: var(--color-surface-2) !important;
+  color: #ffffff !important;
+}
+
+/* Modals & Dropdowns in Dark Mode */
+html.dark .shadow-2xl,
+html.dark .shadow-xl {
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
+}
+
+/* Table rows in Dark Mode */
+html.dark tr:hover {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  font-feature-settings: "cv05" 1, "cv08" 1, "tnum" 1;
+}
+
+/* Professional Financial / Currency Amounts Typography */
+.font-amount,
+.font-price,
+.tabular-nums {
+  font-family: var(--font-amount);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1, "cv05" 1;
+  letter-spacing: -0.015em;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Button & Interactive Element Hover & Pointer Cursor */
+button,
+[role="button"],
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+  cursor: pointer;
+  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+button:hover:not(:disabled),
+[role="button"]:hover:not([aria-disabled="true"]),
+input[type="button"]:hover:not(:disabled),
+input[type="submit"]:hover:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled,
+[role="button"][aria-disabled="true"],
+input[type="button"]:disabled,
+input[type="submit"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Custom Sleek Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b8d8eb;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #7fb8d8;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Hide scrollbar for tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Micro Animations */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-soft {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-up-delay {
+  animation: fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 1.6s ease-in-out infinite;
+}
+
+@keyframes laser-sweep {
+  0% {
+    top: 8%;
+    opacity: 0.85;
+  }
+
+  50% {
+    top: 90%;
+    opacity: 1;
+  }
+
+  100% {
+    top: 8%;
+    opacity: 0.85;
+  }
+}
+
+.animate-laser {
+  animation: laser-sweep 2s ease-in-out infinite;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-up {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.22s ease-out both;
+}
+
+.animate-scale-up {
+  animation: scale-up 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ========================================================================= */
+/* DYNAMIC ACCESSIBLE BRAND THEME CONTRAST & TYPOGRAPHY SUITE                 */
+/* Guarantees that no matter what color the admin selects (bright yellow,    */
+/* dark navy, crimson, etc.), text on top is NEVER invisible or hard to read, */
+/* and typography dynamically matches the admin's chosen color.               */
+/* ========================================================================= */
+
+:root {
+  --color-forest-text: #ffffff;
+  --color-forest-deep-text: #ffffff;
+  --color-forest-readable: #006994;
+  --color-amber-text: #ffffff;
+  --color-amber-readable: #0284c7;
+}
+
+/* 1. Dynamic Contrast on Solid Brand Backgrounds */
+[class~="bg-[var(--color-forest)]"],
+.bg-\[var\(--color-forest\)\] {
+  color: var(--color-forest-text) !important;
+}
+
+[class~="bg-[var(--color-forest)]"].text-white,
+.bg-\[var\(--color-forest\)\].text-white,
+[class~="bg-[var(--color-forest)]"]>.text-white,
+.bg-\[var\(--color-forest\)\]>.text-white {
+  color: var(--color-forest-text) !important;
+}
+
+[class~="bg-[var(--color-forest-deep)]"],
+.bg-\[var\(--color-forest-deep\)\] {
+  color: var(--color-forest-deep-text) !important;
+}
+
+[class~="bg-[var(--color-forest-deep)]"].text-white,
+.bg-\[var\(--color-forest-deep\)\].text-white,
+[class~="bg-[var(--color-forest-deep)]"]>.text-white,
+.bg-\[var\(--color-forest-deep\)\]>.text-white {
+  color: var(--color-forest-deep-text) !important;
+}
+
+[class~="bg-[var(--color-amber)]"],
+.bg-\[var\(--color-amber\)\] {
+  color: var(--color-amber-text) !important;
+}
+
+[class~="bg-[var(--color-amber)]"].text-white,
+.bg-\[var\(--color-amber\)\].text-white,
+[class~="bg-[var(--color-amber)]"]>.text-white,
+.bg-\[var\(--color-amber\)\]>.text-white {
+  color: var(--color-amber-text) !important;
+}
+
+/* 2. Guaranteed Readable Text When Brand Colors are used as Text/Headings */
+[class~="text-[var(--color-forest)]"],
+.text-\[var\(--color-forest\)\] {
+  color: var(--color-forest-readable) !important;
+}
+
+[class~="text-[var(--color-amber)]"],
+.text-\[var\(--color-amber\)\] {
+  color: var(--color-amber-readable) !important;
+}
+
+/* 3. Utility classes for explicit binding */
+.text-forest-contrast {
+  color: var(--color-forest-text) !important;
+}
+
+.text-amber-contrast {
+  color: var(--color-amber-text) !important;
+}
+
+.text-brand-readable {
+  color: var(--color-forest-readable) !important;
+}
+
+/* ========================================================================= */
+/* 4. UNIVERSAL BRAND ACCENT UNIFICATION                                     */
+/* Maps retail brand classes to the admin's chosen theme colors so that all */
+/* POS panels, branch pills, indicators, and buttons dynamically transform.   */
+/* ========================================================================= */
+
+.bg-emerald-50,
+.bg-emerald-50\/50,
+.bg-emerald-50\/60,
+.bg-emerald-50\/70,
+.bg-emerald-50\/80,
+.bg-emerald-50\/90 {
+  background-color: var(--color-forest-light) !important;
+}
+
+.bg-emerald-100 {
+  background-color: var(--color-forest-light) !important;
+}
+
+.bg-emerald-600,
+.bg-emerald-700 {
+  background-color: var(--color-forest) !important;
+  color: var(--color-forest-text) !important;
+}
+
+.bg-emerald-600:hover,
+.bg-emerald-700:hover {
+  background-color: var(--color-forest-deep) !important;
+  color: var(--color-forest-deep-text) !important;
+}
+
+.border-emerald-200,
+.border-emerald-300,
+.border-emerald-400,
+.border-emerald-500,
+.border-emerald-600,
+.border-emerald-200\/80,
+.border-emerald-500\/30,
+.border-emerald-600\/20,
+.border-emerald-600\/30 {
+  border-color: rgba(var(--color-forest-rgb), 0.35) !important;
+}
+
+.text-emerald-600,
+.text-emerald-700 {
+  color: var(--color-forest-readable) !important;
+}
+
+.text-emerald-800,
+.text-emerald-900,
+.text-emerald-950 {
+  color: var(--color-forest-deep) !important;
+}
+
+/* Focus Rings on inputs to match admin chosen color */
+.focus\:ring-emerald-400:focus,
+.focus\:ring-emerald-500:focus,
+.focus\:ring-emerald-600:focus {
+  --tw-ring-color: var(--color-forest) !important;
+}
+
+/* ========================================================================= */
+/* 5. 3D THERMAL RECEIPT ANIMATION SUITE                                     */
+/* ========================================================================= */
+
+.receipt-3d-scene {
+  perspective: 1200px;
+  perspective-origin: 50% 35%;
+}
+
+.receipt-3d-printer {
+  position: relative;
+  z-index: 20;
+  transform: rotateX(14deg) translateZ(16px);
+  transform-style: preserve-3d;
+  border-radius: 18px 18px 10px 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #e8f4fc 55%, #d6ecf8 100%);
+  border: 1px solid #b8d8eb;
+  box-shadow:
+    0 12px 26px -10px rgba(0, 75, 107, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -3px 0 rgba(0, 105, 148, 0.14);
+}
+
+.receipt-3d-slot {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #031926 0%, #06283d 65%, #0c4566 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.75),
+    0 1px 0 rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+}
+
+@keyframes printhead-sweep {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(350%);
+    opacity: 0.4;
+  }
+}
+
+.receipt-printhead-beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 32%;
+  background: linear-gradient(90deg, transparent, #38bdf8, #ffffff, #0ea5e9, transparent);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
+  animation: printhead-sweep 0.55s ease-in-out infinite;
+}
+
+.receipt-3d-extrude-wrapper {
+  position: relative;
+  z-index: 10;
+  margin-top: -6px;
+  padding: 12px 18px 28px;
+}
+
+.receipt-3d-extrude-wrapper.is-printing {
+  clip-path: inset(0 -48px -48px -48px);
+}
+
+.receipt-3d-card-stage {
+  perspective: 1200px;
+  perspective-origin: 50% 40%;
+}
+
+@keyframes receipt-3d-extrude {
+  0% {
+    opacity: 0.35;
+    transform: translateY(-92%) rotateX(-34deg) scale(0.96);
+  }
+
+  20% {
+    opacity: 0.92;
+    transform: translateY(-68%) rotateX(-24deg) scale(0.97);
+  }
+
+  44% {
+    transform: translateY(-42%) rotateX(-16deg) scale(0.985);
+  }
+
+  70% {
+    transform: translateY(-18%) rotateX(-8deg) scale(0.995);
+  }
+
+  88% {
+    transform: translateY(3%) rotateX(3deg) scale(1.005);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg) scale(1);
+  }
+}
+
+.receipt-3d-extruding {
+  transform-origin: top center;
+  animation: receipt-3d-extrude 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes receipt-3d-float {
+
+  0%,
+  100% {
+    transform: rotateX(2deg) rotateY(-3deg) translateY(0px) translateZ(8px);
+  }
+
+  50% {
+    transform: rotateX(-2deg) rotateY(3deg) translateY(-5px) translateZ(14px);
+  }
+}
+
+.receipt-3d-floating {
+  animation: receipt-3d-float 5.5s ease-in-out infinite;
+}
+
+.receipt-3d-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+.receipt-3d-flipper {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.receipt-3d-flipper.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.receipt-3d-face,
+.receipt-3d-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+.receipt-3d-face-visible {
+  visibility: visible;
+  transition: visibility 0s linear 0.16s;
+}
+
+.receipt-3d-face-hidden {
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 0.18s;
+}
+
+.receipt-3d-face {
+  transform: rotateY(0deg) translateZ(1px);
+}
+
+.receipt-3d-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg) translateZ(1px);
+}
+
+.receipt-paper-surface {
+  background-color: #ffffff !important;
+  color: #06283d !important;
+  border: 1px solid #d5e7f3;
+}
+
+.receipt-3d-pop {
+  transform: translateZ(26px);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 14px 26px -8px rgba(0, 75, 107, 0.38),
+    0 4px 10px -2px rgba(0, 105, 148, 0.22);
+}
+
+.receipt-3d-pop-sm {
+  transform: translateZ(14px);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.receipt-3d-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 30%),
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(186, 230, 253, 0.12) 28%,
+      transparent 65%);
+  z-index: 30;
+}
+
+.receipt-serrated-bottom {
+  position: relative;
+}
+
+.receipt-serrated-bottom::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -9px;
+  height: 10px;
+  background:
+    linear-gradient(135deg, #ffffff 50%, transparent 50%) 0 0 / 12px 10px repeat-x,
+    linear-gradient(225deg, #ffffff 50%, transparent 50%) 0 0 / 12px 10px repeat-x;
+  filter: drop-shadow(0 2px 2px rgba(0, 75, 107, 0.12));
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .receipt-3d-extruding,
+  .receipt-3d-floating,
+  .receipt-printhead-beam {
+    animation: none !important;
+  }
+
+  .receipt-3d-flipper,
+  .receipt-3d-card {
+    transition: transform 0.15s linear !important;
+  }
+}
+
+/* ========================================================================= */
+/* 6. SIDEBAR 3D INFINITE QUEUE ANIMATION SUITE                              */
+/* ========================================================================= */
+
+@media (min-width: 1024px) {
+  .sidebar-queue-stage.is-queue-active {
+    -webkit-mask-image: linear-gradient(to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.04) var(--q-mask-top-fade, 0%),
+        rgba(0, 0, 0, 1) var(--q-mask-top-solid, 0%),
+        rgba(0, 0, 0, 1) var(--q-mask-bottom-solid, 100%),
+        rgba(0, 0, 0, var(--q-mask-bottom-alpha, 1)) var(--q-mask-bottom-fade, 100%),
+        rgba(0, 0, 0, var(--q-mask-bottom-alpha, 1)) 100%);
+    mask-image: linear-gradient(to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.04) var(--q-mask-top-fade, 0%),
+        rgba(0, 0, 0, 1) var(--q-mask-top-solid, 0%),
+        rgba(0, 0, 0, 1) var(--q-mask-bottom-solid, 100%),
+        rgba(0, 0, 0, var(--q-mask-bottom-alpha, 1)) var(--q-mask-bottom-fade, 100%),
+        rgba(0, 0, 0, var(--q-mask-bottom-alpha, 1)) 100%);
+  }
+
+  .sidebar-queue-slot {
+    position: relative;
+    transform-style: preserve-3d;
+  }
+
+  .sidebar-queue-item-visual {
+    transform-style: preserve-3d;
+    transform-origin: 50% 50%;
+    transition:
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.34s ease,
+      filter 0.34s ease,
+      box-shadow 0.34s ease;
+    will-change: transform, opacity;
+  }
+
+  .sidebar-queue-stage.is-queue-active .sidebar-queue-item-visual {
+    transform: perspective(820px) translate3d(var(--q-tx, 0px), var(--q-ty, 0px), var(--q-tz, 0px)) rotateX(var(--q-rx, 0deg)) scale(var(--q-scale, 1));
+    opacity: var(--q-opacity, 1);
+    filter: blur(var(--q-blur, 0px));
+  }
+
+  .sidebar-queue-stage.is-queue-active .sidebar-queue-item-visual.is-queue-focus {
+    box-shadow: none;
+    outline: 1px solid rgba(255, 255, 255, 0.35);
+    outline-offset: -1px;
+  }
+
+  .sidebar-queue-stream {
+    container-type: size;
+  }
+
+  @keyframes sidebar-queue-stream-rise {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 100cqh, 0) scaleX(0.55);
+    }
+
+    25% {
+      opacity: 0.28;
+    }
+
+    55% {
+      opacity: 0.35;
+      transform: translate3d(0, 42cqh, 0) scaleX(0.95);
+    }
+
+    82% {
+      opacity: 0.14;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translate3d(0, -12px, 0) scaleX(0.65);
+    }
+  }
+
+  .sidebar-queue-stream-rib {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg,
+        transparent,
+        rgba(186, 230, 253, 0.45),
+        rgba(255, 255, 255, 0.65),
+        rgba(186, 230, 253, 0.45),
+        transparent);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    pointer-events: none;
+    animation: sidebar-queue-stream-rise 3.6s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-queue-stream-rib {
+    animation: none !important;
+  }
+
+  .sidebar-queue-stage.is-queue-active .sidebar-queue-item-visual {
+    transform: none !important;
+    filter: none !important;
+    transition: opacity 0.15s ease !important;
+  }
+}
+
+/* ========================================================================= */
+/* 7. 3D ISOMETRIC BLOCK-CUBE LOGIN SUITE                                    */
+/* ========================================================================= */
+
+.cube-login-page {
+  --cube-bg: #071e2d;
+  --cube-gradient: linear-gradient(90deg, #00354f 0%, #006994 37%, #00d4ff 94%);
+  --cube-edge-accent: #00d4ff;
+  background-color: var(--cube-bg);
+  color: #ffffff;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.05em;
+}
+
+.cube-form {
+  width: 100%;
+  max-width: 360px;
+  padding: 36px 18px 24px;
+  margin: 0 auto;
+}
+
+.cube-control {
+  margin: 0 0 24px;
+}
+
+.cube-control input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 0 !important;
+  background: transparent !important;
+  color: #ffffff;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.05em;
+  font-size: 15px;
+  outline: none;
+  position: relative;
+  z-index: 2;
+}
+
+.cube-control input::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.cube-control input:hover,
+.cube-control input:focus {
+  outline: none;
+  border: 0 !important;
+}
+
+.cube-control input:-webkit-autofill,
+.cube-control input:-webkit-autofill:hover,
+.cube-control input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+  -webkit-box-shadow: 0 0 0 1000px transparent inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.cube-btn {
+  width: 100%;
+  display: block;
+  padding: 14px 16px;
+  background: transparent;
+  outline: none;
+  border: 0;
+  color: #ffffff;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.cube-login-page .block-cube {
+  position: relative;
+}
+
+.cube-login-page .block-cube .bg-top {
+  position: absolute;
+  height: 10px;
+  background: var(--cube-gradient);
+  bottom: 100%;
+  left: 5px;
+  right: -5px;
+  transform: skew(-45deg, 0);
+  margin: 0;
+}
+
+.cube-login-page .block-cube .bg-top .bg-inner {
+  bottom: 0;
+}
+
+.cube-login-page .block-cube .bg {
+  position: absolute;
+  inset: 0;
+  background: var(--cube-gradient);
+}
+
+.cube-login-page .block-cube .bg .bg-inner {
+  transition: all 0.2s ease-in-out;
+}
+
+.cube-login-page .block-cube .bg-right {
+  position: absolute;
+  background: var(--cube-edge-accent);
+  top: -5px;
+  z-index: 0;
+  bottom: 5px;
+  width: 10px;
+  left: 100%;
+  transform: skew(0, -45deg);
+}
+
+.cube-login-page .block-cube .bg-right .bg-inner {
+  left: 0;
+}
+
+.cube-login-page .block-cube .bg-inner {
+  background: var(--cube-bg);
+  position: absolute;
+  inset: 2px;
+  transition: all 0.2s ease-in-out;
+}
+
+.cube-login-page .block-cube .text {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cube-login-page .block-cube.block-input .bg-top,
+.cube-login-page .block-cube.block-input .bg-right,
+.cube-login-page .block-cube.block-input .bg {
+  background: rgba(255, 255, 255, 0.5);
+  transition: background 0.2s ease-in-out;
+}
+
+.cube-login-page .block-cube.block-input .bg-right .bg-inner,
+.cube-login-page .block-cube.block-input .bg-top .bg-inner {
+  transition: all 0.2s ease-in-out;
+}
+
+.cube-login-page .block-cube.block-input:hover .bg-top,
+.cube-login-page .block-cube.block-input:hover .bg-right,
+.cube-login-page .block-cube.block-input:hover .bg {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.cube-login-page .block-cube.block-input:focus-within .bg-top,
+.cube-login-page .block-cube.block-input:focus-within .bg-right,
+.cube-login-page .block-cube.block-input:focus-within .bg {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.cube-login-page .block-cube.block-input:focus-within .bg-top .bg-inner,
+.cube-login-page .block-cube.block-input:focus-within .bg-right .bg-inner,
+.cube-login-page .block-cube.block-input:focus-within .bg .bg-inner {
+  top: 100%;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.cube-login-page .block-cube.block-input:focus-within input {
+  color: #06283d;
+  font-weight: 700;
+}
+
+.cube-login-page .block-cube.block-input:focus-within input::placeholder {
+  color: rgba(6, 40, 61, 0.5);
+}
+
+.cube-login-page .block-cube.block-input:focus-within .cube-eye-btn {
+  color: #06283d;
+}
+
+.cube-login-page .block-cube.block-input:focus-within input:-webkit-autofill,
+.cube-login-page .block-cube.block-input:focus-within input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #06283d;
+}
+
+.cube-login-page .block-cube.block-cube-hover:not(:disabled):hover .bg .bg-inner,
+.cube-login-page .block-cube.block-cube-hover:not(:disabled):focus-visible .bg .bg-inner {
+  top: 100%;
+}
+
+.cube-login-page .block-cube.block-cube-hover:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cube-eye-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  color: rgba(255, 255, 255, 0.65);
+  background: transparent;
+  border: 0;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.cube-credits {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  padding: 14px 18px;
+  width: 100%;
+  z-index: 20;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+/* ========================================================================= */
+/* 8. MOTION-BLUR SLIDING BOX DIVIDER (STORE BLOCKS -> FLEET CONSOLE BREAK)  */
+/* ========================================================================= */
+
+.motionblur-divider {
+  background: transparent;
+  width: 100%;
+  height: 180px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-top: 1px solid rgba(137, 207, 240, 0.45);
+  border-bottom: 1px solid rgba(137, 207, 240, 0.45);
+}
+
+.motionblur-divider .motionblur {
+  position: relative;
+  width: 300px;
+  height: 100px;
+  animation: motionblur-slide 1.5s cubic-bezier(0.445, 0.050, 0.550, 0.950) infinite alternate;
+}
+
+.motionblur-divider .box {
+  position: absolute;
+  left: calc(50% - 50px);
+  width: 100px;
+  height: 100%;
+  background: rgb(var(--mb-rgb, 56, 163, 241));
+  animation: motionblur-slide 1.5s cubic-bezier(0.445, 0.050, 0.550, 0.950) infinite alternate;
+}
+
+.motionblur-divider .box::before {
+  content: '';
+  position: absolute;
+  width: 200px;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(var(--mb-rgb, 56, 163, 241), 0.5) 50%, rgba(var(--mb-rgb, 56, 163, 241), 0) 100%);
+  transform-origin: 0 0;
+  animation: motionblur-scale 3s cubic-bezier(0.445, 0.050, 0.550, 0.950) -1.5s infinite;
+}
+
+.motionblur-divider .box::after {
+  content: '';
+  position: absolute;
+  left: -100px;
+  width: 200px;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(var(--mb-rgb, 56, 163, 241), 0) 0%, rgba(var(--mb-rgb, 56, 163, 241), 0.5) 50%);
+  transform-origin: 100% 0;
+  animation: motionblur-scale 3s cubic-bezier(0.445, 0.050, 0.550, 0.950) infinite;
+}
+
+@keyframes motionblur-scale {
+  0% {
+    transform: scale3d(0.5, 1, 1);
+  }
+
+  30% {
+    transform: scale3d(1.3, 1, 1);
+  }
+
+  55% {
+    transform: scale3d(0.5, 1, 1);
+  }
+
+  100% {
+    transform: scale3d(0.5, 1, 1);
+  }
+}
+
+@keyframes motionblur-slide {
+  0% {
+    transform: translate3d(-150px, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(150px, 0, 0);
+  }
+}

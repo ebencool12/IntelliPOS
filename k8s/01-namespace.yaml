@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: intellipos-enterprise
+  labels:
+    environment: production
+    tier: enterprise-ha

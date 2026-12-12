@@ -1,0 +1,59 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: intellipos-api-pdb
+  namespace: intellipos-enterprise
+spec:
+  minAvailable: 2 # Guarantees zero downtime during node upgrades and cluster maintenance
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: intellipos-api
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: intellipos-api-svc
+  namespace: intellipos-enterprise
+  labels:
+    app.kubernetes.io/name: intellipos-api
+spec:
+  type: ClusterIP
+  ports:
+    - port: 5050
+      targetPort: 5050
+      protocol: TCP
+      name: http-api
+  selector:
+    app.kubernetes.io/name: intellipos-api
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: intellipos-ingress
+  namespace: intellipos-enterprise
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "2"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "30"
+    nginx.ingress.kubernetes.io/limit-rps: "5000"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/session-cookie-name: "INTELLIPOS_AFFINITY"
+    nginx.ingress.kubernetes.io/session-cookie-expires: "172800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "172800"
+spec:
+  rules:
+    - host: pos.enterprise.intellipos.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: intellipos-api-svc
+                port:
+                  number: 5050
+  tls:
+    - hosts:
+        - pos.enterprise.intellipos.io
+      secretName: intellipos-tls-cert

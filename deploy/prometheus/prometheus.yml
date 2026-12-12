@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: 'intellipos-cluster'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['api-node-1:5050', 'api-node-2:5050', 'api-node-3:5050']
+        labels:
+          environment: 'production'
+          tier: 'enterprise-ha'
