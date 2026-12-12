@@ -229,7 +229,7 @@ export default function Login() {
 
   function handleSelectCredential(acc) {
     setEmail(acc.email)
-    setPassword('1234')
+    setPassword('')
     setError('')
     setTimeout(() => passwordInputRef.current?.focus(), 60)
   }
@@ -359,7 +359,6 @@ export default function Login() {
               <div data-cm-block className="border border-white/15 bg-white/[0.03] p-3">
                 <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-white/65 mb-2">
                   <span>Quick Select Role</span>
-                  <span className="text-[#00d4ff]">PIN: 1234</span>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {DEMO_ACCOUNTS.map((acc) => {
