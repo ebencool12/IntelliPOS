@@ -347,8 +347,15 @@ if (hasFrontendBuild) {
     express.static(frontendDistPath, {
       maxAge: '1d',
       setHeaders(res, filePath) {
-        if (filePath.endsWith('index.html')) {
+        if (
+          filePath.endsWith('index.html') ||
+          filePath.endsWith('sw.js') ||
+          filePath.endsWith('manifest.json')
+        ) {
           res.setHeader('Cache-Control', 'no-cache');
+        }
+        if (filePath.endsWith('manifest.json')) {
+          res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
         }
       },
     })

@@ -33,6 +33,7 @@ import { useAuth } from '../context/AuthContext'
 import { useStore } from '../context/StoreContext'
 import { useBranch } from '../context/BranchContext'
 import ThemeCustomizerModal from './ThemeCustomizerModal'
+import InstallAppButton from './InstallAppButton'
 import clsx from 'clsx'
 
 const links = [
@@ -929,6 +930,11 @@ export default function Layout() {
                   </div>
                 </div>
               </div>
+              <InstallAppButton
+                variant="drawer"
+                isSuperAdminFleet={isSuperAdminFleet}
+                onBeforeOpen={() => setIsMobileDrawerOpen(false)}
+              />
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -1096,6 +1102,8 @@ export default function Layout() {
               </div>
             )}
 
+            <InstallAppButton variant="mobile-bar" isSuperAdminFleet={isSuperAdminFleet} />
+
             {canCustomizeTheme && (
               <button
                 type="button"
@@ -1163,6 +1171,8 @@ export default function Layout() {
               <PanelLeftOpen size={14} className="text-[var(--color-forest)]" />
               <span>Menu</span>
             </button>
+
+            <InstallAppButton variant="header" />
 
             {canCustomizeTheme && (
               <button
@@ -1373,6 +1383,8 @@ export default function Layout() {
                   </span>
                 </div>
               )}
+
+              <InstallAppButton variant="header" />
 
               {canCustomizeTheme && (
                 <button

@@ -12,6 +12,7 @@ import {
 import { useAuth } from '../context/AuthContext'
 import BiometricModal from '../components/BiometricModal'
 import CatMouseBackground from '../components/CatMouseBackground'
+import InstallAppButton from '../components/InstallAppButton'
 import { applyNeutralTheme } from '../lib/theme'
 
 function BlockCubeShell() {
@@ -380,6 +381,7 @@ export default function Login() {
                   })}
                 </div>
               </div>
+              <InstallAppButton variant="login" />
             </div>
 
             <BiometricModal

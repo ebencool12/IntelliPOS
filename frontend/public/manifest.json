@@ -1,18 +1,40 @@
 {
+  "id": "/",
   "short_name": "IntelliPOS",
   "name": "IntelliPOS — Enterprise Local-First POS",
-  "description": "Production-grade offline-first retail checkout system with event-driven delta sync",
+  "description": "Production-grade offline-first retail checkout system with cloud sync",
   "icons": [
     {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "/favicon.svg",
+      "sizes": "any",
       "type": "image/svg+xml",
-      "sizes": "192x192 512x512"
+      "purpose": "any"
     }
   ],
   "start_url": "/",
+  "scope": "/",
   "background_color": "#004b6b",
   "theme_color": "#006994",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
   "orientation": "any",
   "categories": ["business", "finance", "productivity"]
 }

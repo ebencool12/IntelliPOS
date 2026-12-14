@@ -14,13 +14,16 @@
  */
 
 // Bump this whenever the caching strategy changes — old caches are evicted on activate.
-const CACHE_NAME = 'intellipos-appshell-v4';
+const CACHE_NAME = 'intellipos-appshell-v5';
 const SHELL_URL = '/index.html';
 const PRECACHE_ASSETS = [
   '/',
   SHELL_URL,
   '/manifest.json',
   '/favicon.svg',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/apple-touch-icon.png',
 ];
 
 // Install: Cache critical App Shell resources
