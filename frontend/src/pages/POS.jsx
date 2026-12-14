@@ -92,6 +92,7 @@ export default function POS() {
   const [categories, setCategories] = useState([])
   const [selectedCategory, setSelectedCategory] = useState('ALL')
   const [productViewMode, setProductViewMode] = useState('list') // 'list' (default) | 'grid'
+  const [mobileTab, setMobileTab] = useState('catalog') // 'catalog' | 'cart'
   const [query, setQuery] = useState('')
 
   // Cart & Payment State
@@ -983,6 +984,22 @@ export default function POS() {
 
   const pendingStatus = pendingSale?.status
 
+  // Auto-switch to Cart tab on mobile when MoMo payment requires approval / OTP
+  useEffect(() => {
+    if (pendingStatus === 'PAYMENT_PENDING') {
+      setMobileTab('cart')
+    }
+  }, [pendingStatus])
+
+  // Focus search input only on fine-pointer desktop so mobile virtual keyboard does not pop up automatically
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const isFineDesktop = window.matchMedia?.('(pointer: fine)')?.matches && window.innerWidth >= 1024
+    if (isFineDesktop) {
+      searchRef.current?.focus()
+    }
+  }, [])
+
   // Extract change due from receipt payments if available
   const receiptChangeDue = useMemo(() => {
     if (!receipt?.payments) return null
@@ -991,17 +1008,70 @@ export default function POS() {
   }, [receipt])
 
   return (
-    <div className="h-full max-h-full min-h-0 flex-1 flex flex-col lg:flex-row gap-3 items-stretch overflow-hidden">
+    <div className="h-full max-h-full min-h-0 flex-1 flex flex-col lg:flex-row gap-2 sm:gap-3 items-stretch overflow-hidden">
+      {/* Mobile Catalog / Cart Switcher Bar */}
+      <div className="lg:hidden shrink-0 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--color-line)] bg-white/95 p-1 shadow-2xs">
+        <button
+          type="button"
+          onClick={() => setMobileTab('catalog')}
+          className={`min-h-[42px] flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition ${
+            mobileTab === 'catalog'
+              ? 'bg-[var(--color-forest)] text-[var(--color-forest-text)] shadow-xs'
+              : 'text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface)]'
+          }`}
+        >
+          <ShoppingBag size={15} className="shrink-0" />
+          <span>Products</span>
+          <span
+            className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+              mobileTab === 'catalog' ? 'bg-white/20 text-white' : 'bg-[var(--color-surface-2)] text-[var(--color-ink)]'
+            }`}
+          >
+            {displayedProducts.length}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMobileTab('cart')}
+          className={`min-h-[42px] flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+            mobileTab === 'cart'
+              ? 'bg-[var(--color-forest)] text-[var(--color-forest-text)] shadow-xs'
+              : totalItemCount > 0
+              ? 'bg-[var(--color-forest)]/10 text-[var(--color-forest-deep)]'
+              : 'text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface)]'
+          }`}
+        >
+          <span
+            className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+              mobileTab === 'cart'
+                ? 'bg-white/20 text-white'
+                : totalItemCount > 0
+                ? 'bg-[var(--color-forest)] text-white animate-pulse'
+                : 'bg-[var(--color-surface-2)] text-[var(--color-muted)]'
+            }`}
+          >
+            {totalItemCount}
+          </span>
+          <span>Cart</span>
+          <span className="font-mono text-[11px] truncate">· {money(total, currency)}</span>
+        </button>
+      </div>
+
       {/* ========================================================================= */}
       {/* 1. STATIC CHECKOUT PANEL (2/3 - Left width)                                */}
       {/* ========================================================================= */}
-      <section className="w-full lg:w-2/3 h-full max-h-full min-h-0 flex flex-col rounded-3xl border border-[var(--color-line)] bg-white/95 p-3.5 sm:p-4 shadow-sm overflow-hidden">
+      <section
+        className={`${
+          mobileTab === 'catalog' ? 'flex' : 'hidden lg:flex'
+        } w-full lg:w-2/3 flex-1 lg:flex-initial h-full max-h-full min-h-0 flex-col rounded-2xl sm:rounded-3xl border border-[var(--color-line)] bg-white/95 p-2.5 sm:p-4 shadow-sm overflow-hidden`}
+      >
         {/* Local-First & Resilient Offline Sync Ribbon */}
-        <div className="mb-2 shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-2xl bg-neutral-50/90 border border-neutral-200 text-xs">
-          <div className="flex items-center gap-2">
+        <div className="mb-2 shrink-0 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-2xl bg-neutral-50/90 border border-neutral-200 text-xs overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Network Status Pill */}
             <div
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl font-bold transition text-[11px] ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl font-bold transition text-[11px] whitespace-nowrap ${
                 isOnline
                   ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                   : 'bg-amber-100 text-amber-900 border border-amber-300 animate-pulse'
@@ -1027,7 +1097,7 @@ export default function POS() {
             <button
               type="button"
               onClick={() => setIsOutboxModalOpen(true)}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer whitespace-nowrap ${
                 outboxCount > 0
                   ? 'bg-amber-500 text-white border-amber-600 shadow-xs animate-bounce'
                   : 'bg-white text-[var(--color-muted)] border-neutral-200 hover:bg-neutral-100'
@@ -1044,7 +1114,7 @@ export default function POS() {
                 type="button"
                 onClick={() => syncNow()}
                 disabled={isSyncing}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white border border-neutral-200 text-[11px] font-semibold text-[var(--color-ink)] hover:bg-neutral-100 disabled:opacity-60 transition cursor-pointer"
+                className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white border border-neutral-200 text-[11px] font-semibold text-[var(--color-ink)] hover:bg-neutral-100 disabled:opacity-60 transition cursor-pointer whitespace-nowrap"
                 title="Force push outbox deltas and pull latest catalog delta cursor"
               >
                 <RefreshCw size={11} className={isSyncing ? 'animate-spin text-emerald-600' : 'text-neutral-500'} />
@@ -1053,13 +1123,13 @@ export default function POS() {
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Auto-Lock Indicator & Settings Dropdown */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setShowAutoLockSettings((prev) => !prev)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer whitespace-nowrap ${
                   autoLockSeconds > 0
                     ? 'bg-white text-neutral-800 border-neutral-200 hover:bg-neutral-100'
                     : 'bg-neutral-100 text-neutral-400 border-neutral-200 hover:bg-neutral-200'
@@ -1076,58 +1146,64 @@ export default function POS() {
               </button>
 
               {showAutoLockSettings && (
-                <div className="absolute right-0 top-full mt-1.5 z-40 w-56 rounded-2xl bg-white border border-[var(--color-line)] p-3 shadow-xl space-y-2.5 animate-fade-in text-xs">
-                  <div className="font-bold text-[var(--color-ink)] flex items-center justify-between pb-1.5 border-b border-neutral-100">
-                    <span>Auto-Lock Settings</span>
-                    <button
-                      type="button"
-                      onClick={() => setShowAutoLockSettings(false)}
-                      className="text-neutral-400 hover:text-neutral-600 cursor-pointer"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-neutral-500 mb-1">Inactivity Timeout:</span>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {[
-                        { label: '1 Minute', sec: 60 },
-                        { label: '2 Minutes', sec: 120 },
-                        { label: '5 Minutes', sec: 300 },
-                        { label: 'Disabled', sec: 0 },
-                      ].map((opt) => (
-                        <button
-                          key={opt.sec}
-                          type="button"
-                          onClick={() => {
-                            setAutoLockSeconds(opt.sec)
-                            localStorage.setItem('intellipos_auto_lock_sec', String(opt.sec))
-                            setShowAutoLockSettings(false)
-                          }}
-                          className={`p-1.5 rounded-lg text-center font-bold text-[11px] transition cursor-pointer ${
-                            autoLockSeconds === opt.sec
-                              ? 'bg-[var(--color-forest)] text-white shadow-2xs'
-                              : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
+                <>
+                  <div
+                    className="fixed inset-0 z-40 sm:hidden"
+                    onClick={() => setShowAutoLockSettings(false)}
+                  />
+                  <div className="fixed inset-x-4 top-28 z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-1.5 sm:w-56 rounded-2xl bg-white border border-[var(--color-line)] p-3 shadow-xl space-y-2.5 animate-fade-in text-xs">
+                    <div className="font-bold text-[var(--color-ink)] flex items-center justify-between pb-1.5 border-b border-neutral-100">
+                      <span>Auto-Lock Settings</span>
+                      <button
+                        type="button"
+                        onClick={() => setShowAutoLockSettings(false)}
+                        className="text-neutral-400 hover:text-neutral-600 cursor-pointer p-1"
+                      >
+                        ✕
+                      </button>
                     </div>
+                    <div>
+                      <span className="block text-[10px] text-neutral-500 mb-1">Inactivity Timeout:</span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {[
+                          { label: '1 Minute', sec: 60 },
+                          { label: '2 Minutes', sec: 120 },
+                          { label: '5 Minutes', sec: 300 },
+                          { label: 'Disabled', sec: 0 },
+                        ].map((opt) => (
+                          <button
+                            key={opt.sec}
+                            type="button"
+                            onClick={() => {
+                              setAutoLockSeconds(opt.sec)
+                              localStorage.setItem('intellipos_auto_lock_sec', String(opt.sec))
+                              setShowAutoLockSettings(false)
+                            }}
+                            className={`p-1.5 rounded-lg text-center font-bold text-[11px] transition cursor-pointer ${
+                              autoLockSeconds === opt.sec
+                                ? 'bg-[var(--color-forest)] text-white shadow-2xs'
+                                : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <label className="flex items-center gap-2 pt-1 text-[11px] text-neutral-700 font-medium cursor-pointer border-t border-neutral-100">
+                      <input
+                        type="checkbox"
+                        checked={autoLockAfterSale}
+                        onChange={(e) => {
+                          setAutoLockAfterSale(e.target.checked)
+                          localStorage.setItem('intellipos_auto_lock_after_sale', String(e.target.checked))
+                        }}
+                        className="rounded accent-[var(--color-forest)]"
+                      />
+                      <span>Auto-lock after each sale</span>
+                    </label>
                   </div>
-                  <label className="flex items-center gap-2 pt-1 text-[11px] text-neutral-700 font-medium cursor-pointer border-t border-neutral-100">
-                    <input
-                      type="checkbox"
-                      checked={autoLockAfterSale}
-                      onChange={(e) => {
-                        setAutoLockAfterSale(e.target.checked)
-                        localStorage.setItem('intellipos_auto_lock_after_sale', String(e.target.checked))
-                      }}
-                      className="rounded accent-[var(--color-forest)]"
-                    />
-                    <span>Auto-lock after each sale</span>
-                  </label>
-                </div>
+                </>
               )}
             </div>
 
@@ -1135,7 +1211,7 @@ export default function POS() {
             <button
               type="button"
               onClick={() => setIsRegisterModalOpen(true)}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-neutral-100 border border-neutral-200 text-[11px] font-bold text-neutral-700 hover:bg-neutral-200 transition cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-neutral-100 border border-neutral-200 text-[11px] font-bold text-neutral-700 hover:bg-neutral-200 transition cursor-pointer whitespace-nowrap"
               title="Click to configure terminal register ID (collision-free receipt prefix)"
             >
               <span>Reg:</span>
@@ -1146,7 +1222,7 @@ export default function POS() {
             <button
               type="button"
               onClick={() => openShiftLockModal(false)}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-neutral-900 text-white text-[11px] font-bold hover:bg-neutral-800 transition cursor-pointer shadow-2xs"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-neutral-900 text-white text-[11px] font-bold hover:bg-neutral-800 transition cursor-pointer shadow-2xs whitespace-nowrap"
               title="Lock terminal or switch active cashier offline (Alt+L)"
             >
               <Lock size={11} className="text-amber-400" />
@@ -1183,13 +1259,12 @@ export default function POS() {
             <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-muted)]" size={17} />
             <input
               ref={searchRef}
-              autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleSearchKeyDown}
               placeholder="Search catalog, scan barcode gun, or type SKU + Enter..."
               disabled={momoLocked}
-              className={`w-full rounded-2xl border py-3 pl-10 pr-24 text-sm outline-none ring-[var(--color-forest)] focus:ring-2 disabled:opacity-60 transition ${
+              className={`w-full rounded-2xl border py-3 pl-10 pr-9 sm:pr-24 text-sm outline-none ring-[var(--color-forest)] focus:ring-2 disabled:opacity-60 transition ${
                 barcodeFlash === 'success'
                   ? 'border-emerald-400 bg-emerald-50'
                   : barcodeFlash === 'error'
@@ -1323,7 +1398,8 @@ export default function POS() {
             </div>
           ) : productViewMode === 'list' ? (
             /* ================= 1. COMPACT PRODUCTS LIST VIEW (DEFAULT) ================= */
-            <table className="w-full text-left text-xs border-collapse">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
               <thead className="text-[10px] uppercase font-bold text-[var(--color-muted)] border-b border-[var(--color-line)] sticky top-0 bg-white z-10">
                 <tr>
                   <th className="pb-2 font-bold">Product</th>
@@ -1403,7 +1479,7 @@ export default function POS() {
                             e.stopPropagation()
                             addToCart(p)
                           }}
-                          className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-bold transition ${
+                          className={`min-h-[34px] inline-flex items-center gap-1 rounded-xl px-3 py-1 text-xs font-bold transition ${
                             cartItem
                               ? 'bg-[var(--color-forest)] text-white shadow-2xs'
                               : 'border border-[var(--color-line)] bg-white text-[var(--color-ink)] hover:bg-[var(--color-forest)] hover:text-white shadow-2xs'
@@ -1418,6 +1494,7 @@ export default function POS() {
                 })}
               </tbody>
             </table>
+            </div>
           ) : (
             /* ================= 2. PRODUCTS GRID VIEW ================= */
             <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 content-start">
@@ -1488,7 +1565,11 @@ export default function POS() {
       {/* ========================================================================= */}
       {/* 2. STATIC CART & CHECKOUT PANEL (1/3 - White Interior Theme)               */}
       {/* ========================================================================= */}
-      <section className="w-full lg:w-1/3 flex flex-col h-full max-h-full min-h-0 rounded-3xl border border-[var(--color-line)] bg-white p-3.5 sm:p-4 shadow-sm overflow-hidden text-[var(--color-ink)]">
+      <section
+        className={`${
+          mobileTab === 'cart' ? 'flex' : 'hidden lg:flex'
+        } w-full lg:w-1/3 flex-1 lg:flex-initial flex-col h-full max-h-full min-h-0 rounded-2xl sm:rounded-3xl border border-[var(--color-line)] bg-white p-2.5 sm:p-4 shadow-sm overflow-hidden text-[var(--color-ink)]`}
+      >
         {/* Cart Header (Static with View Toggle) */}
         <div className="mb-2.5 flex items-center justify-between border-b border-[var(--color-line)] pb-2.5 shrink-0">
           <div className="flex items-center gap-2">
@@ -1541,6 +1622,8 @@ export default function POS() {
           </div>
         </div>
 
+        {/* Scrollable Cart Body on mobile/landscape; split-scrollable on desktop */}
+        <div className="flex-1 min-h-0 flex flex-col overflow-y-auto lg:overflow-hidden space-y-2 pr-0.5">
         {/* Pending MoMo Alert (if active) */}
         {(pendingStatus === 'PAYMENT_PENDING' || pendingStatus === 'FAILED' || pendingStatus === 'EXPIRED') && (() => {
           const momoPayment = pendingSale?.payments?.find((p) => p.method === 'MOMO')
@@ -1736,7 +1819,7 @@ export default function POS() {
 
 
         {/* Inner Scrollable Cart Items (List View by Default or Card View) */}
-        <div className="flex-1 min-h-0 overflow-y-auto pr-1 mb-2">
+        <div className="min-h-[120px] lg:flex-1 lg:min-h-0 lg:overflow-y-auto pr-1 mb-1">
           {!cart.length ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--color-line)] bg-[var(--color-surface)]/40 py-8 text-center text-[var(--color-muted)] h-full">
               <ShoppingBag className="h-6 w-6 opacity-35 mb-1" />
@@ -1769,19 +1852,19 @@ export default function POS() {
                         <button
                           disabled={momoLocked}
                           onClick={() => updateQty(line.id, -1)}
-                          className="rounded px-1 py-0.5 hover:bg-[var(--color-surface)] text-[var(--color-ink)] transition"
+                          className="rounded p-1.5 sm:px-1 sm:py-0.5 min-w-[28px] min-h-[28px] sm:min-w-0 sm:min-h-0 flex items-center justify-center hover:bg-[var(--color-surface)] text-[var(--color-ink)] transition"
                         >
-                          <Minus size={10} />
+                          <Minus size={11} />
                         </button>
-                        <span className="min-w-4 text-center font-bold text-[10px] text-[var(--color-ink)]">
+                        <span className="min-w-5 text-center font-bold text-[11px] text-[var(--color-ink)]">
                           {line.qty}
                         </span>
                         <button
                           disabled={momoLocked}
                           onClick={() => updateQty(line.id, 1)}
-                          className="rounded px-1 py-0.5 hover:bg-[var(--color-surface)] text-[var(--color-ink)] transition"
+                          className="rounded p-1.5 sm:px-1 sm:py-0.5 min-w-[28px] min-h-[28px] sm:min-w-0 sm:min-h-0 flex items-center justify-center hover:bg-[var(--color-surface)] text-[var(--color-ink)] transition"
                         >
-                          <Plus size={10} />
+                          <Plus size={11} />
                         </button>
                       </div>
                     </td>
@@ -1792,10 +1875,10 @@ export default function POS() {
                       <button
                         disabled={momoLocked}
                         onClick={() => setCart((c) => c.filter((x) => x.id !== line.id))}
-                        className="text-[var(--color-muted)]/50 hover:text-rose-600 transition p-0.5"
+                        className="text-[var(--color-muted)]/60 hover:text-rose-600 transition p-1.5 sm:p-0.5 min-w-[28px] min-h-[28px] sm:min-w-0 sm:min-h-0 inline-flex items-center justify-center"
                         title="Remove item"
                       >
-                        <Trash2 size={11} />
+                        <Trash2 size={12} />
                       </button>
                     </td>
                   </tr>
@@ -1826,17 +1909,17 @@ export default function POS() {
                     <button
                       disabled={momoLocked}
                       onClick={() => updateQty(line.id, -1)}
-                      className="rounded p-0.5 hover:bg-[var(--color-surface)] text-[var(--color-ink)] transition"
+                      className="rounded p-1.5 sm:p-0.5 min-w-[28px] min-h-[28px] sm:min-w-0 sm:min-h-0 flex items-center justify-center hover:bg-[var(--color-surface)] text-[var(--color-ink)] transition"
                     >
                       <Minus size={11} />
                     </button>
-                    <span className="min-w-4 text-center text-[10px] font-bold text-[var(--color-ink)]">
+                    <span className="min-w-5 text-center text-[11px] font-bold text-[var(--color-ink)]">
                       {line.qty}
                     </span>
                     <button
                       disabled={momoLocked}
                       onClick={() => updateQty(line.id, 1)}
-                      className="rounded p-0.5 hover:bg-[var(--color-surface)] text-[var(--color-ink)] transition"
+                      className="rounded p-1.5 sm:p-0.5 min-w-[28px] min-h-[28px] sm:min-w-0 sm:min-h-0 flex items-center justify-center hover:bg-[var(--color-surface)] text-[var(--color-ink)] transition"
                     >
                       <Plus size={11} />
                     </button>
@@ -1853,7 +1936,7 @@ export default function POS() {
                   <button
                     disabled={momoLocked}
                     onClick={() => setCart((c) => c.filter((x) => x.id !== line.id))}
-                    className="text-[var(--color-muted)]/60 hover:text-rose-600 transition p-0.5 shrink-0"
+                    className="text-[var(--color-muted)]/60 hover:text-rose-600 transition p-1.5 sm:p-0.5 min-w-[28px] min-h-[28px] sm:min-w-0 sm:min-h-0 flex items-center justify-center shrink-0"
                     title="Remove"
                   >
                     <Trash2 size={12} />
@@ -1864,8 +1947,8 @@ export default function POS() {
           )}
         </div>
 
-        {/* Pinned Payment & Charge Section (Static at Bottom) */}
-        <div className="shrink-0 pt-2.5 border-t border-[var(--color-line)] space-y-2">
+        {/* Payment Method & Totals (Scrolls with Cart on mobile, pinned above Charge on desktop) */}
+        <div className="lg:shrink-0 pt-2.5 border-t border-[var(--color-line)] space-y-2">
           {/* Method Selection Tabs: Cash, Automated MoMo, Direct MoMo */}
           <div className="grid grid-cols-3 gap-1.5">
             <button
@@ -2101,7 +2184,11 @@ export default function POS() {
               </span>
             </div>
           </div>
+        </div>
+        </div>
 
+        {/* Always-Pinned Primary Checkout Action Footer */}
+        <div className="shrink-0 pt-2 safe-pb border-t border-[var(--color-line)] bg-white space-y-2">
           {error && (
             <div className="rounded-xl bg-rose-50 p-2 text-xs font-semibold text-rose-700 border border-rose-200">
               {error}
@@ -2112,7 +2199,7 @@ export default function POS() {
           <button
             disabled={checkoutDisabled}
             onClick={checkout}
-            className="w-full rounded-xl bg-[var(--color-forest)] py-3 font-display text-sm font-bold text-[var(--color-forest-text)] transition hover:bg-[var(--color-forest-deep)] hover:text-[var(--color-forest-deep-text)] disabled:cursor-not-allowed disabled:opacity-40 shadow-sm cursor-pointer"
+            className="w-full min-h-[44px] rounded-xl bg-[var(--color-forest)] py-3 font-display text-sm font-bold text-[var(--color-forest-text)] transition hover:bg-[var(--color-forest-deep)] hover:text-[var(--color-forest-deep-text)] disabled:cursor-not-allowed disabled:opacity-40 shadow-sm cursor-pointer"
           >
             {busy
               ? 'Processing…'
@@ -2128,7 +2215,7 @@ export default function POS() {
       {/* ========================================================================= */}
       {isReceiptModalOpen && receipt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#041b29]/70 backdrop-blur-xs p-3 sm:p-4 animate-fade-up overflow-y-auto">
-          <div className="w-full max-w-4xl max-h-[94vh] flex flex-col rounded-3xl border border-[var(--color-line)] bg-white shadow-2xl overflow-hidden">
+          <div className="my-auto w-full max-w-4xl max-h-[92dvh] flex flex-col rounded-3xl border border-[var(--color-line)] bg-white shadow-2xl overflow-hidden">
             {/* Modal Header */}
             <div className="bg-gradient-to-r from-[#005a82] via-[var(--color-forest)] to-[#004b6b] px-6 py-4 text-white relative shrink-0">
               <button
@@ -2345,8 +2432,8 @@ export default function POS() {
 
       {/* Quick Add Product Modal (Triggered when unknown barcode is scanned) */}
       {showQuickAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl animate-scale-up">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
+          <div className="my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-white p-5 sm:p-6 shadow-2xl animate-scale-up">
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--color-line)]">
               <div>
                 <h3 className="font-display text-base font-bold text-[var(--color-ink)]">
@@ -2536,8 +2623,8 @@ export default function POS() {
 
       {/* ── Offline Outbox Inspector Modal ── */}
       {isOutboxModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in">
-          <div className="w-full max-w-lg rounded-3xl bg-white border border-[var(--color-line)] p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-fade-in overflow-y-auto">
+          <div className="my-auto w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-3xl bg-white border border-[var(--color-line)] p-5 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-3">
               <div className="flex items-center gap-2">
                 <div className="h-9 w-9 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
@@ -2632,8 +2719,8 @@ export default function POS() {
 
       {/* ── Offline Shift Switch & Automatic Terminal Lock Screen (Blueprint Requirement 1) ── */}
       {isShiftLockModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in">
-          <div className="w-full max-w-md rounded-3xl bg-white border border-[var(--color-line)] p-6 sm:p-7 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-4 animate-fade-in overflow-y-auto">
+          <div className="my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-white border border-[var(--color-line)] p-5 sm:p-7 shadow-2xl space-y-4">
             
             {/* Header & Lock Status */}
             <div className="text-center space-y-1.5 pb-1 border-b border-neutral-100">
@@ -2895,8 +2982,8 @@ export default function POS() {
 
       {/* ── Terminal Register ID Configuration Modal (Blueprint Requirement 2) ── */}
       {isRegisterModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in">
-          <div className="w-full max-w-xs rounded-3xl bg-white border border-[var(--color-line)] p-5 shadow-2xl space-y-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-fade-in overflow-y-auto">
+          <div className="my-auto w-full max-w-xs max-h-[92dvh] overflow-y-auto rounded-3xl bg-white border border-[var(--color-line)] p-5 shadow-2xl space-y-3">
             <h3 className="font-display text-sm font-bold text-[var(--color-ink)]">
               Terminal Register Identifier
             </h3>

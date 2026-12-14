@@ -573,7 +573,7 @@ export default function Products() {
     <div className="space-y-6 pb-12">
       {/* Toast Notifications */}
       {success && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl bg-[var(--color-ink)] px-5 py-3.5 text-white shadow-2xl animate-fade-up">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 flex items-center gap-3 rounded-2xl bg-[var(--color-ink)] px-5 py-3.5 text-white shadow-2xl animate-fade-up">
           <CheckCircle2 className="h-5 w-5 text-emerald-400" />
           <span className="text-sm font-medium">{success}</span>
           <button onClick={() => setSuccess('')} className="ml-2 text-white/60 hover:text-white">
@@ -583,7 +583,7 @@ export default function Products() {
       )}
 
       {error && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl bg-rose-950 px-5 py-3.5 text-rose-100 shadow-2xl border border-rose-800 animate-fade-up">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 flex items-center gap-3 rounded-2xl bg-rose-950 px-5 py-3.5 text-rose-100 shadow-2xl border border-rose-800 animate-fade-up">
           <AlertTriangle className="h-5 w-5 text-rose-400" />
           <span className="text-sm font-medium">{error}</span>
           <button onClick={() => setError('')} className="ml-2 text-white/60 hover:text-white">
@@ -595,7 +595,7 @@ export default function Products() {
       {/* Page Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--color-ink)]">
               Inventory & Products
             </h1>
@@ -666,11 +666,11 @@ export default function Products() {
       </div>
 
       {/* Inventory Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-[var(--color-line)] pb-1">
+      <div className="flex items-center gap-2 border-b border-[var(--color-line)] pb-1 overflow-x-auto no-scrollbar">
         <button
           type="button"
           onClick={() => setInventoryTab('catalog')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition ${
+          className={`shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition ${
             inventoryTab === 'catalog'
               ? 'bg-[var(--color-ink)] text-white shadow-xs'
               : 'text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface)]'
@@ -683,7 +683,7 @@ export default function Products() {
         <button
           type="button"
           onClick={() => setInventoryTab('ledger')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition ${
+          className={`shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition ${
             inventoryTab === 'ledger'
               ? 'bg-[var(--color-forest)] text-white shadow-xs'
               : 'text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface)]'
@@ -1057,8 +1057,8 @@ export default function Products() {
       {/* 1. ADD / EDIT PRODUCT MODAL                                               */}
       {/* ========================================================================= */}
       {isProductModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-fade-up">
-          <div className="w-full max-w-xl rounded-3xl border border-[var(--color-line)] bg-white p-6 shadow-2xl sm:p-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 animate-fade-up overflow-y-auto">
+          <div className="my-auto w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-3xl border border-[var(--color-line)] bg-white p-5 shadow-2xl sm:p-8">
             <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-4">
               <div>
                 <h2 className="font-display text-2xl font-bold text-[var(--color-ink)]">
@@ -1393,8 +1393,8 @@ export default function Products() {
       {/* 2. DELETE PRODUCT CONFIRMATION MODAL                                      */}
       {/* ========================================================================= */}
       {deletingProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-fade-up">
-          <div className="w-full max-w-md rounded-3xl border border-rose-200 bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 animate-fade-up overflow-y-auto">
+          <div className="my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl border border-rose-200 bg-white p-5 sm:p-6 shadow-2xl">
             <div className="flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
                 <Trash2 className="h-6 w-6" />
@@ -1444,8 +1444,8 @@ export default function Products() {
       {/* 3. QUICK RESTOCK MODAL                                                    */}
       {/* ========================================================================= */}
       {restockingProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-fade-up">
-          <div className="w-full max-w-md rounded-3xl border border-[var(--color-line)] bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 animate-fade-up overflow-y-auto">
+          <div className="my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl border border-[var(--color-line)] bg-white p-5 sm:p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-4">
               <div>
                 <h3 className="font-display text-xl font-bold text-[var(--color-ink)]">
@@ -1601,8 +1601,8 @@ export default function Products() {
       {/* 3.5. QUICK STOREROOM TRANSFER MODAL                                       */}
       {/* ========================================================================= */}
       {transferProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-fade-up">
-          <div className="w-full max-w-md rounded-3xl border border-[var(--color-line)] bg-white p-6 shadow-2xl sm:p-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 animate-fade-up overflow-y-auto">
+          <div className="my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl border border-[var(--color-line)] bg-white p-5 shadow-2xl sm:p-8">
             <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-4">
               <div>
                 <h2 className="font-display text-xl font-bold text-[var(--color-ink)] flex items-center gap-2">
@@ -1753,8 +1753,8 @@ export default function Products() {
       {/* 4. CATEGORIES MANAGEMENT MODAL                                            */}
       {/* ========================================================================= */}
       {isCategoryModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-fade-up">
-          <div className="w-full max-w-2xl rounded-3xl border border-[var(--color-line)] bg-white p-6 shadow-2xl sm:p-8 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 animate-fade-up overflow-y-auto">
+          <div className="my-auto w-full max-w-2xl rounded-3xl border border-[var(--color-line)] bg-white p-5 shadow-2xl sm:p-8 max-h-[92dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-4">
               <div>
                 <h2 className="font-display text-2xl font-bold text-[var(--color-ink)]">
@@ -1900,8 +1900,8 @@ export default function Products() {
       {/* 6. PRODUCT QR CODE & BARCODE MODAL                                       */}
       {/* ========================================================================= */}
       {qrProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-sm rounded-3xl bg-white border border-[var(--color-line)] shadow-2xl p-6 flex flex-col items-center text-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
+          <div className="my-auto w-full max-w-sm max-h-[92dvh] overflow-y-auto rounded-3xl bg-white border border-[var(--color-line)] shadow-2xl p-5 sm:p-6 flex flex-col items-center text-center">
             <div className="w-full flex items-center justify-between pb-3 border-b border-[var(--color-line)] mb-4">
               <div className="flex items-center gap-2">
                 <QrCode className="h-5 w-5 text-emerald-600" />

@@ -232,7 +232,7 @@ export default function Sales() {
       {/* Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--color-line)] pb-5">
         <div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)]">
               Sales History & Transactions
             </h1>
@@ -576,8 +576,8 @@ export default function Sales() {
       {/* 3. VOID SALE MODAL DIALOG                                                 */}
       {/* ========================================================================= */}
       {isVoidModalOpen && selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-up">
-          <div className="w-full max-w-md rounded-3xl border border-[var(--color-line)] bg-white p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-fade-up overflow-y-auto">
+          <div className="my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl border border-[var(--color-line)] bg-white p-5 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--color-line)]">
               <div className="flex items-center gap-2 text-rose-600 font-display text-lg font-bold">
                 <AlertTriangle className="h-5 w-5" />

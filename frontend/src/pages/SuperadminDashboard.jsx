@@ -283,7 +283,7 @@ export default function SuperadminDashboard() {
   const inf = metrics?.infrastructure || {}
 
   return (
-    <div className="relative -mx-4 -my-6 lg:-mx-8 lg:-my-8 min-h-screen text-[#0b3556] font-sans selection:bg-[#7cc4fa] selection:text-[#0b3556]">
+    <div className="relative -mx-3 -my-4 sm:-mx-4 sm:-my-6 lg:-mx-8 lg:-my-8 min-h-[100dvh] text-[#0b3556] font-sans selection:bg-[#7cc4fa] selection:text-[#0b3556]">
       {/* Overall Shared 4D Animated Background for the Entire Superadmin Space */}
       <div className="fixed inset-0 z-0 pointer-events-none bg-gradient-to-tr from-[#bfe6ff] via-[#e2f3ff] to-[#ffffff]">
         <FourDSpaceCanvas walkPulseRef={superadminWalkPulseRef} />
@@ -298,7 +298,7 @@ export default function SuperadminDashboard() {
 
       {/* Toast Notice */}
       {actionNotice && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-3 bg-white/90 border border-[#89cff0] text-[#0b3556] px-4 py-3 rounded-xl shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-top-4">
+        <div className="fixed top-3 left-3 right-3 sm:left-auto sm:top-5 sm:right-5 sm:max-w-md z-50 flex items-center gap-3 bg-white/95 border border-[#89cff0] text-[#0b3556] px-4 py-3 rounded-xl shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-top-4">
           <Sparkles className="w-5 h-5 text-[#2b98eb] shrink-0" />
           <span className="text-sm font-medium">{actionNotice}</span>
           <button onClick={() => setActionNotice('')} className="text-[#466d8c] hover:text-[#0b3556] ml-2">
@@ -450,12 +450,12 @@ export default function SuperadminDashboard() {
       </div>
 
       {/* Master Sub-Interface Navigation Tabs */}
-      <div className="flex flex-wrap items-center gap-2 mb-6 bg-white/60 backdrop-blur-sm p-2 rounded-2xl border border-[#cde6fe]/80 shadow-sm">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap mb-6 bg-white/60 backdrop-blur-sm p-2 rounded-2xl border border-[#cde6fe]/80 shadow-sm">
         <button
           type="button"
           onClick={() => setActiveTab('SHOPS')}
           className={clsx(
-            'px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer',
+            'shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer',
             activeTab === 'SHOPS'
               ? 'bg-[#38a3f1] text-white shadow-sm'
               : 'text-[#3b6280] hover:text-[#0b3556] hover:bg-[#eef7ff]'
@@ -469,7 +469,7 @@ export default function SuperadminDashboard() {
           type="button"
           onClick={() => setActiveTab('ALL_BRANCHES')}
           className={clsx(
-            'px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer',
+            'shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer',
             activeTab === 'ALL_BRANCHES'
               ? 'bg-[#38a3f1] text-white shadow-sm'
               : 'text-[#3b6280] hover:text-[#0b3556] hover:bg-[#eef7ff]'
@@ -483,7 +483,7 @@ export default function SuperadminDashboard() {
           type="button"
           onClick={() => setActiveTab('SECURITY')}
           className={clsx(
-            'px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer',
+            'shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer',
             activeTab === 'SECURITY'
               ? 'bg-[#38a3f1] text-white shadow-sm'
               : 'text-[#3b6280] hover:text-[#0b3556] hover:bg-[#eef7ff]'
@@ -497,7 +497,7 @@ export default function SuperadminDashboard() {
           type="button"
           onClick={() => setActiveTab('INFRASTRUCTURE')}
           className={clsx(
-            'px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer',
+            'shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer',
             activeTab === 'INFRASTRUCTURE'
               ? 'bg-[#38a3f1] text-white shadow-sm'
               : 'text-[#3b6280] hover:text-[#0b3556] hover:bg-[#eef7ff]'
@@ -743,8 +743,8 @@ export default function SuperadminDashboard() {
 
       {/* MODAL 1: Set Custom Monthly Charge (Cedis GH₵) */}
       {editingBillingShop && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0b3556]/40 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl bg-white border border-[#bae0ff] shadow-2xl p-6 sm:p-7">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0b3556]/40 backdrop-blur-xs animate-in fade-in overflow-y-auto">
+          <div className="my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-white border border-[#bae0ff] shadow-2xl p-5 sm:p-7">
             <div className="flex items-center justify-between pb-4 border-b border-[#e2f1ff] mb-5">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#38a3f1] to-[#60b8f8] flex items-center justify-center text-white">
@@ -771,7 +771,7 @@ export default function SuperadminDashboard() {
                 <label className="block text-xs font-semibold text-[#0b3556] mb-1.5">
                   Quick Preset Charges (Ghana Cedis)
                 </label>
-                <div className="grid grid-cols-4 gap-2 mb-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
                   {['150', '250', '350', '500'].map((rate) => (
                     <button
                       key={rate}
@@ -865,8 +865,8 @@ export default function SuperadminDashboard() {
 
       {/* MODAL 2: Register New Shop (Default in Cedis GH₵) */}
       {isRegisterModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0b3556]/40 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-lg rounded-2xl bg-white border border-[#bae0ff] shadow-2xl p-6 sm:p-7 overflow-y-auto max-h-[90vh]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0b3556]/40 backdrop-blur-xs animate-in fade-in overflow-y-auto">
+          <div className="my-auto w-full max-w-lg rounded-2xl bg-white border border-[#bae0ff] shadow-2xl p-5 sm:p-7 overflow-y-auto max-h-[92dvh]">
             <div className="flex items-center justify-between pb-4 border-b border-[#e2f1ff] mb-5">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#38a3f1] to-[#60b8f8] flex items-center justify-center text-white">
@@ -1032,8 +1032,8 @@ export default function SuperadminDashboard() {
 
       {/* MODAL 3: Live Isolation Proof Report */}
       {isIsolationModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0b3556]/40 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-2xl rounded-2xl bg-white border border-[#bae0ff] shadow-2xl p-6 sm:p-7 overflow-y-auto max-h-[90vh]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0b3556]/40 backdrop-blur-xs animate-in fade-in overflow-y-auto">
+          <div className="my-auto w-full max-w-2xl rounded-2xl bg-white border border-[#bae0ff] shadow-2xl p-5 sm:p-7 overflow-y-auto max-h-[92dvh]">
             <div className="flex items-center justify-between pb-4 border-b border-[#e2f1ff] mb-5">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-[#e6f4ff] text-[#0284c7] border border-[#bae0ff] flex items-center justify-center">

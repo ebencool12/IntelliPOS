@@ -1850,6 +1850,8 @@ export default function CatMouseBackground({ obstacleRef }) {
     resizeObserver?.observe(document.documentElement)
 
     window.addEventListener('resize', resizeCanvas)
+    window.addEventListener('orientationchange', resizeCanvas)
+    window.visualViewport?.addEventListener('resize', resizeCanvas)
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('mousemove', onMouseMove, { passive: true })
     document.documentElement.addEventListener('mouseleave', onDocMouseLeave)
@@ -3001,6 +3003,8 @@ export default function CatMouseBackground({ obstacleRef }) {
       window.cancelAnimationFrame(rafId)
       resizeObserver?.disconnect()
       window.removeEventListener('resize', resizeCanvas)
+      window.removeEventListener('orientationchange', resizeCanvas)
+      window.visualViewport?.removeEventListener('resize', resizeCanvas)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('mousemove', onMouseMove)
       document.documentElement.removeEventListener('mouseleave', onDocMouseLeave)

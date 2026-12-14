@@ -288,8 +288,8 @@ export default function StaffAvatarModal({
   const staffBranch = staff?.branch_name || 'Assigned Branch'
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-xl rounded-3xl border border-[var(--color-line)] bg-white p-6 shadow-2xl animate-scale-up max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-sm animate-fade-in overflow-y-auto">
+      <div className="my-auto w-full max-w-xl rounded-3xl border border-[var(--color-line)] bg-white p-5 sm:p-6 shadow-2xl animate-scale-up max-h-[92dvh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-[var(--color-line)] shrink-0">
           <div className="flex items-center gap-3">

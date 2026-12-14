@@ -198,7 +198,7 @@ export default function Dashboard() {
       {/* ========================================================================= */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-[var(--color-line)] pb-5">
         <div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)]">
               Sales & Performance Analytics
             </h1>
@@ -216,12 +216,12 @@ export default function Dashboard() {
         </div>
 
         {/* Tab Selector & Refresh Action */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-w-full">
           {/* Main Segmented Tabs */}
-          <div className="flex rounded-2xl border border-[var(--color-line)] bg-white p-1 shadow-2xs">
+          <div className="flex max-w-full overflow-x-auto no-scrollbar rounded-2xl border border-[var(--color-line)] bg-white p-1 shadow-2xs">
             <button
               onClick={() => setTab('overview')}
-              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+              className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 tab === 'overview'
                   ? 'bg-[var(--color-forest)] text-white shadow-xs'
                   : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
@@ -232,7 +232,7 @@ export default function Dashboard() {
             </button>
             <button
               onClick={() => setTab('breakdown')}
-              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+              className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 tab === 'breakdown'
                   ? 'bg-[var(--color-forest)] text-white shadow-xs'
                   : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
@@ -243,7 +243,7 @@ export default function Dashboard() {
             </button>
             <button
               onClick={() => setTab('eod')}
-              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+              className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 tab === 'eod'
                   ? 'bg-[var(--color-forest)] text-white shadow-xs'
                   : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
@@ -254,7 +254,7 @@ export default function Dashboard() {
             </button>
             <Link
               to="/profit"
-              className="flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition border border-emerald-200"
+              className="shrink-0 whitespace-nowrap flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition border border-emerald-200"
               title="View gross profit per unit and period profit breakdown"
             >
               <DollarSign size={14} className="text-emerald-700" />
@@ -302,7 +302,7 @@ export default function Dashboard() {
           </div>
 
           {/* Custom Date Inputs */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-semibold text-[var(--color-muted)]">Custom:</span>
             <input
               type="date"

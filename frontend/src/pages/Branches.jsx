@@ -753,8 +753,8 @@ export default function Branches() {
 
       {/* Create New Staff Modal */}
       {showCreateStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl animate-scale-up">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm animate-fade-in overflow-y-auto">
+          <div className="my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-white p-5 sm:p-7 shadow-2xl animate-scale-up">
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--color-line)]">
               <div>
                 <h2 className="font-display text-lg font-bold text-[var(--color-ink)]">
@@ -848,8 +848,8 @@ export default function Branches() {
 
       {/* Create / Edit Branch Modal */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl animate-scale-up">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm animate-fade-in overflow-y-auto">
+          <div className="my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-white p-5 sm:p-7 shadow-2xl animate-scale-up">
             <div className="flex items-center justify-between mb-5">
               <h2 className="font-display text-xl font-bold text-[var(--color-ink)]">
                 {editingBranch ? 'Edit Branch' : 'Create New Branch'}
@@ -915,8 +915,8 @@ export default function Branches() {
 
       {/* Assign User Modal */}
       {showAssign && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-sm rounded-3xl bg-white p-7 shadow-2xl animate-scale-up">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm animate-fade-in overflow-y-auto">
+          <div className="my-auto w-full max-w-sm max-h-[92dvh] overflow-y-auto rounded-3xl bg-white p-5 sm:p-7 shadow-2xl animate-scale-up">
             <div className="flex items-center justify-between mb-5">
               <div>
                 <h2 className="font-display text-xl font-bold text-[var(--color-ink)]">Assign Staff</h2>

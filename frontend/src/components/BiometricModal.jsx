@@ -119,8 +119,8 @@ export default function BiometricModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in">
-      <div className="relative w-full max-w-sm rounded-3xl bg-white border border-[var(--color-line)] p-6 shadow-2xl space-y-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-fade-in overflow-y-auto">
+      <div className="relative my-auto w-full max-w-sm max-h-[92dvh] overflow-y-auto rounded-3xl bg-white border border-[var(--color-line)] p-5 sm:p-6 shadow-2xl space-y-5">
         {/* Close Button */}
         <button
           type="button"

@@ -337,8 +337,8 @@ export default function Notifications() {
       {/* 3. LOG PAYLOAD INSPECTOR MODAL                                            */}
       {/* ========================================================================= */}
       {selectedLog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-up">
-          <div className="w-full max-w-lg rounded-3xl border border-[var(--color-line)] bg-white p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-fade-up overflow-y-auto">
+          <div className="my-auto w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-3xl border border-[var(--color-line)] bg-white p-5 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--color-line)]">
               <div>
                 <h3 className="font-display text-lg font-bold text-[var(--color-ink)]">

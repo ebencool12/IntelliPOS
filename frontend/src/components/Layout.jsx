@@ -26,6 +26,7 @@ import {
   Server,
   ShieldCheck,
   Palette,
+  Menu,
 } from 'lucide-react'
 import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
@@ -120,24 +121,65 @@ export default function Layout() {
   const { branches, currentBranch, selectBranch, clearBranch, isMasterAdmin } = useBranch()
   const [isBranchMenuOpen, setIsBranchMenuOpen] = useState(false)
   const [isSidebarBranchMenuOpen, setIsSidebarBranchMenuOpen] = useState(false)
+  const [isDrawerBranchMenuOpen, setIsDrawerBranchMenuOpen] = useState(false)
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false)
   const [isNavHovered, setIsNavHovered] = useState(false)
   const [hoveredNavIndex, setHoveredNavIndex] = useState(null)
   const sidebarBranchRef = useRef(null)
+  const headerBranchRef = useRef(null)
+
+  const navigate = useNavigate()
+  const location = useLocation()
+  const isPOS = location.pathname === '/pos'
+
+  useEffect(() => {
+    setIsMobileDrawerOpen(false)
+    setIsBranchMenuOpen(false)
+    setIsSidebarBranchMenuOpen(false)
+    setIsDrawerBranchMenuOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        setIsMobileDrawerOpen(false)
+        setIsBranchMenuOpen(false)
+        setIsSidebarBranchMenuOpen(false)
+      }
+    }
+    if (isMobileDrawerOpen || isBranchMenuOpen || isSidebarBranchMenuOpen) {
+      window.addEventListener('keydown', handleKeyDown)
+      return () => window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isMobileDrawerOpen, isBranchMenuOpen, isSidebarBranchMenuOpen])
+
+  useEffect(() => {
+    if (isMobileDrawerOpen) {
+      document.body.style.overflow = 'hidden'
+      return () => {
+        document.body.style.overflow = isPOS ? 'hidden' : ''
+      }
+    }
+  }, [isMobileDrawerOpen, isPOS])
 
   useEffect(() => {
     function handleClickOutside(event) {
       if (sidebarBranchRef.current && !sidebarBranchRef.current.contains(event.target)) {
         setIsSidebarBranchMenuOpen(false)
       }
+      if (headerBranchRef.current && !headerBranchRef.current.contains(event.target)) {
+        setIsBranchMenuOpen(false)
+      }
     }
-    if (isSidebarBranchMenuOpen) {
+    if (isSidebarBranchMenuOpen || isBranchMenuOpen) {
       document.addEventListener('mousedown', handleClickOutside)
-      return () => document.removeEventListener('mousedown', handleClickOutside)
+      document.addEventListener('touchstart', handleClickOutside, { passive: true })
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside)
+        document.removeEventListener('touchstart', handleClickOutside)
+      }
     }
-  }, [isSidebarBranchMenuOpen])
-
-  const navigate = useNavigate()
-  const location = useLocation()
+  }, [isSidebarBranchMenuOpen, isBranchMenuOpen])
 
   // Track active store space for Superadmin
   const [activeShopSpace, setActiveShopSpace] = useState(() => {
@@ -291,7 +333,6 @@ export default function Layout() {
   }
 
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false)
-  const isPOS = location.pathname === '/pos'
   const isSuperAdmin = user?.role === 'SUPERADMIN'
   const isSuperAdminFleet = isSuperAdmin && !activeShopSpace
   const canCustomizeTheme = user?.role === 'ADMIN' || (isSuperAdmin && !!activeShopSpace)
@@ -358,21 +399,18 @@ export default function Layout() {
       className={clsx(
         'w-full flex',
         isPOS
-          ? 'h-screen max-h-screen overflow-hidden flex-col lg:flex-row fixed inset-0'
-          : 'min-h-screen flex-col lg:flex-row'
+          ? 'h-[100dvh] max-h-[100dvh] overflow-hidden flex-col lg:flex-row fixed inset-0'
+          : 'min-h-[100dvh] flex-col lg:flex-row'
       )}
     >
-      {/* Sidebar Navigation (Static & Sticky) */}
+      {/* Desktop Sidebar Navigation (Static & Sticky) */}
       {!isSidebarHidden && (
         <aside
           className={clsx(
-            'flex flex-col shrink-0 overflow-hidden lg:sticky lg:top-0 lg:h-screen lg:max-h-screen z-30',
+            'hidden lg:flex flex-col shrink-0 overflow-hidden w-[240px] lg:sticky lg:top-0 lg:h-[100dvh] lg:max-h-[100dvh] lg:border-r z-30',
             isSuperAdminFleet
               ? 'bg-gradient-to-b from-[#a8d8ff] via-[#cce8ff] to-[#e6f4ff] text-[#0b3556] border-[#9fd2fb] shadow-sm'
               : 'border-[var(--color-line)] bg-gradient-to-b from-[#005a82] via-[#006994] to-[#004b6b] dark:from-[#041d2e] dark:via-[#06283d] dark:to-[#031522] text-white shadow-lg',
-            isPOS
-              ? 'hidden lg:flex lg:w-[240px] lg:border-r'
-              : 'w-full lg:w-[240px] lg:border-r border-b lg:border-b-0',
             !isSuperAdminFleet && 'lg:border-white/15'
           )}
         >
@@ -685,23 +723,403 @@ export default function Layout() {
         </aside>
       )}
 
+      {/* Mobile Slide-Over Navigation Drawer */}
+      {isMobileDrawerOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <div
+            className="fixed inset-0 bg-black/55 backdrop-blur-xs animate-fade-in"
+            onClick={() => setIsMobileDrawerOpen(false)}
+          />
+          <aside
+            className={clsx(
+              'relative z-10 w-[min(84vw,300px)] h-[100dvh] flex flex-col overflow-hidden shadow-2xl safe-pt safe-pb',
+              isSuperAdminFleet
+                ? 'bg-gradient-to-b from-[#a8d8ff] via-[#cce8ff] to-[#e6f4ff] text-[#0b3556] border-r border-[#9fd2fb]'
+                : 'bg-gradient-to-b from-[#005a82] via-[#006994] to-[#004b6b] dark:from-[#041d2e] dark:via-[#06283d] dark:to-[#031522] text-white border-r border-white/15'
+            )}
+          >
+            {/* Drawer Header */}
+            <div
+              className={clsx(
+                'px-4 py-3.5 shrink-0 flex items-center justify-between gap-2 border-b',
+                isSuperAdminFleet ? 'border-[#9fd2fb]/70' : 'border-white/15'
+              )}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                {settings?.store_logo && (!isSuperAdmin || activeShopSpace) ? (
+                  <img
+                    src={settings.store_logo}
+                    alt="Store Logo"
+                    className="h-8 w-8 rounded-lg object-contain bg-white/10 p-0.5 shrink-0"
+                  />
+                ) : null}
+                <div className="min-w-0">
+                  <div className="font-display text-lg font-extrabold tracking-tight truncate">
+                    {isSuperAdmin
+                      ? (activeShopSpace ? activeShopSpace.name : 'IntelliPOS Platform')
+                      : (settings?.store_name || 'IntelliPOS')}
+                  </div>
+                  <p className={clsx('text-[11px] truncate', isSuperAdminFleet ? 'text-[#0369a1]' : 'text-white/75')}>
+                    {isSuperAdmin
+                      ? (activeShopSpace ? 'Store Space • Superadmin' : 'Master Superadmin Plane')
+                      : (user?.shop_name || 'Retail operations')}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsMobileDrawerOpen(false)}
+                aria-label="Close menu"
+                className={clsx(
+                  'min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl transition shrink-0',
+                  isSuperAdminFleet
+                    ? 'text-[#0b3556] hover:bg-white/60'
+                    : 'text-white/80 hover:text-white hover:bg-white/15'
+                )}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Drawer Branch Context Switcher */}
+            {(!isSuperAdmin || activeShopSpace) ? (
+              <div className="px-3 pt-2.5 pb-2 shrink-0 border-b border-white/15">
+                {isMasterAdmin ? (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setIsDrawerBranchMenuOpen((prev) => !prev)}
+                      className="w-full min-h-[42px] flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/[0.08] hover:bg-white/[0.14] px-3 py-2 text-xs font-semibold text-white transition"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className={clsx('h-2 w-2 rounded-full shrink-0', currentBranch ? 'bg-emerald-400 animate-pulse' : 'bg-blue-400')} />
+                        <Building2 size={14} className={clsx('shrink-0', currentBranch ? 'text-emerald-400' : 'text-blue-300')} />
+                        <div className="min-w-0 text-left">
+                          <div className="text-[9px] uppercase font-bold tracking-wider text-white/60 leading-none">Branch Context</div>
+                          <div className="truncate text-xs font-bold text-white leading-tight mt-0.5">
+                            {currentBranch?.name || 'All Branches (Global)'}
+                          </div>
+                        </div>
+                      </div>
+                      <ChevronDown size={14} className={clsx('text-white/60 shrink-0 transition-transform', isDrawerBranchMenuOpen && 'rotate-180')} />
+                    </button>
+
+                    {isDrawerBranchMenuOpen && (
+                      <div className="mt-2 rounded-xl border border-white/20 bg-[#004361] p-1.5 space-y-1 max-h-48 overflow-y-auto">
+                        <button
+                          type="button"
+                          onClick={() => { clearBranch(); setIsDrawerBranchMenuOpen(false); setIsMobileDrawerOpen(false); navigate('/branches'); }}
+                          className={clsx(
+                            'w-full min-h-[38px] flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold transition',
+                            !currentBranch ? 'bg-white text-[#005a82]' : 'hover:bg-white/10 text-white/90'
+                          )}
+                        >
+                          <span className="flex items-center gap-1.5 truncate">
+                            <Globe size={13} className="shrink-0" /> All Branches
+                          </span>
+                          {!currentBranch && <CheckCircle2 size={13} className="shrink-0" />}
+                        </button>
+                        {branches.map((b) => (
+                          <button
+                            key={b.id}
+                            type="button"
+                            onClick={() => { selectBranch(b); setIsDrawerBranchMenuOpen(false); setIsMobileDrawerOpen(false); }}
+                            className={clsx(
+                              'w-full min-h-[38px] flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-left transition',
+                              currentBranch?.id === b.id ? 'bg-white text-[#005a82]' : 'hover:bg-white/10 text-white/90'
+                            )}
+                          >
+                            <div className="min-w-0 pr-1">
+                              <div className="truncate font-bold">{b.name}</div>
+                              {b.location && (
+                                <div className={clsx('text-[10px] truncate', currentBranch?.id === b.id ? 'text-[#005a82]/75' : 'text-white/60')}>
+                                  {b.location}
+                                </div>
+                              )}
+                            </div>
+                            {currentBranch?.id === b.id && <CheckCircle2 size={13} className="shrink-0" />}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="w-full flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white/90">
+                    <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
+                    <Building2 size={14} className="text-emerald-400 shrink-0" />
+                    <div className="min-w-0 text-left">
+                      <div className="text-[9px] uppercase font-bold tracking-wider text-white/60 leading-none">Branch</div>
+                      <div className="truncate text-xs font-bold text-white leading-tight mt-0.5">
+                        {currentBranch?.name || user?.branch_name || 'Assigned Branch'}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="px-3 pt-2.5 pb-2 shrink-0 border-b border-[#9fd2fb]/70">
+                <div className="w-full flex items-center gap-2 rounded-xl border border-[#9fd2fb] bg-white/85 px-3 py-2 text-xs font-semibold text-[#0b3556]">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <ShieldCheck size={14} className="text-[#0284c7] shrink-0" />
+                  <div className="min-w-0 text-left">
+                    <div className="text-[9px] uppercase font-bold tracking-wider text-[#466d8c] leading-none">Global Control</div>
+                    <div className="truncate text-xs font-bold text-[#0b3556] leading-tight mt-0.5">Fleet Command Console</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Drawer Scrollable Links */}
+            <nav className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-1">
+              {visible.map(({ to, label, icon: Icon }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  onClick={() => setIsMobileDrawerOpen(false)}
+                  className={({ isActive }) =>
+                    clsx(
+                      'min-h-[44px] flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition',
+                      isActive
+                        ? clsx(
+                            'bg-white font-bold shadow-sm',
+                            isSuperAdminFleet ? 'text-[#0369a1]' : 'text-[#005a82]'
+                          )
+                        : isSuperAdminFleet
+                        ? 'text-[#0b3556]/85 hover:bg-white/65 hover:text-[#0b3556]'
+                        : 'text-white/90 hover:bg-white/15 hover:text-white'
+                    )
+                  }
+                >
+                  <Icon size={18} className="shrink-0" />
+                  <span className="truncate">{label}</span>
+                </NavLink>
+              ))}
+            </nav>
+
+            {/* Drawer Bottom Account Actions */}
+            <div
+              className={clsx(
+                'mt-auto border-t px-4 py-3.5 shrink-0',
+                isSuperAdminFleet ? 'border-[#9fd2fb]/70' : 'border-white/15'
+              )}
+            >
+              <div className="flex items-center gap-3 mb-3">
+                {user?.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt={user?.name}
+                    className="h-9 w-9 rounded-xl object-cover border border-white/20 shadow-xs bg-white shrink-0"
+                  />
+                ) : (
+                  <div
+                    className={clsx(
+                      'h-9 w-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0',
+                      isSuperAdminFleet ? 'bg-white text-[#0369a1] border border-[#9fd2fb]' : 'bg-white/15 text-white'
+                    )}
+                  >
+                    {user?.name?.slice(0, 2).toUpperCase() || 'IP'}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className={clsx('text-sm font-semibold truncate', isSuperAdminFleet ? 'text-[#0b3556]' : 'text-white')}>
+                    {user?.name}
+                  </div>
+                  <div className={clsx('text-[10px] uppercase tracking-wider', isSuperAdminFleet ? 'text-[#466d8c]' : 'text-white/60')}>
+                    {user?.role}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => { setIsMobileDrawerOpen(false); openPasswordModal(); }}
+                  className={clsx(
+                    'flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition',
+                    isSuperAdminFleet
+                      ? 'border-[#9fd2fb] bg-white/85 text-[#0b3556] hover:bg-white'
+                      : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                  )}
+                >
+                  <KeyRound size={14} />
+                  <span>Password</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setIsMobileDrawerOpen(false); handleLogout(); }}
+                  className={clsx(
+                    'flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition',
+                    isSuperAdminFleet
+                      ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                      : 'border-white/20 bg-rose-500/20 text-white hover:bg-rose-500/35'
+                  )}
+                >
+                  <LogOut size={14} />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+
       {/* Main Content Area */}
       <div
         className={clsx(
           'flex-1 min-w-0 flex flex-col relative w-full',
-          isPOS ? 'h-full max-h-screen overflow-hidden' : 'min-h-screen'
+          isPOS ? 'h-full max-h-[100dvh] overflow-hidden' : 'min-h-[100dvh]'
         )}
       >
+        {/* Unified Sleek In-Flow Mobile Top Bar */}
+        <div
+          className={clsx(
+            'sticky top-0 z-30 lg:hidden safe-pt safe-px flex items-center justify-between gap-2 border-b px-3 py-2 shrink-0 backdrop-blur-md',
+            isSuperAdminFleet
+              ? 'bg-[#d8eeff]/90 border-[#9fd2fb] text-[#0b3556]'
+              : 'bg-white/95 border-[var(--color-line)] text-[var(--color-ink)] shadow-2xs'
+          )}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setIsMobileDrawerOpen(true)}
+              aria-label="Open menu"
+              className={clsx(
+                'min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border transition shrink-0',
+                isSuperAdminFleet
+                  ? 'border-[#9fd2fb] bg-white/85 text-[#0369a1] hover:bg-white'
+                  : 'border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-forest)] hover:bg-[var(--color-surface-2)]'
+              )}
+            >
+              <Menu size={19} />
+            </button>
+            <div className="min-w-0">
+              <div className="font-display text-sm font-extrabold tracking-tight truncate">
+                {isSuperAdmin
+                  ? (activeShopSpace ? activeShopSpace.name : 'IntelliPOS Fleet')
+                  : storeName}
+              </div>
+              <div className={clsx('text-[10px] font-semibold truncate', isSuperAdminFleet ? 'text-[#0369a1]' : 'text-[var(--color-muted)]')}>
+                {isPOS ? 'POS Checkout' : isSuperAdmin && !activeShopSpace ? 'Master Superadmin' : (user?.role || 'Console')}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0" ref={headerBranchRef}>
+            {(!isSuperAdmin || activeShopSpace) ? (
+              <div className="relative">
+                {isMasterAdmin ? (
+                  <button
+                    type="button"
+                    onClick={() => setIsBranchMenuOpen((prev) => !prev)}
+                    className={clsx(
+                      'min-h-[38px] inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition shadow-2xs',
+                      currentBranch
+                        ? 'border-[var(--color-forest)]/40 bg-[var(--color-forest)]/10 text-[var(--color-forest-deep)]'
+                        : 'border-[var(--color-line)] bg-white text-[var(--color-ink)]'
+                    )}
+                    title="Select Active Branch"
+                  >
+                    <span className={clsx('h-2 w-2 rounded-full shrink-0', currentBranch ? 'bg-[var(--color-forest)] animate-pulse' : 'bg-blue-500')} />
+                    <span className="max-w-[105px] xs:max-w-[135px] truncate">
+                      {currentBranch?.name || 'All Branches'}
+                    </span>
+                    <ChevronDown size={13} className="text-[var(--color-muted)] shrink-0" />
+                  </button>
+                ) : (
+                  <div className="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-forest)]/30 bg-[var(--color-forest)]/10 px-2.5 py-1.5 text-xs font-bold text-[var(--color-forest-deep)]">
+                    <span className="h-2 w-2 rounded-full bg-[var(--color-forest)] shrink-0" />
+                    <span className="max-w-[115px] truncate">
+                      {currentBranch?.name || user?.branch_name || 'Main Branch'}
+                    </span>
+                  </div>
+                )}
+
+                {isBranchMenuOpen && isMasterAdmin && (
+                  <div
+                    className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-[var(--color-line)] bg-white p-2 shadow-2xl z-50 text-[var(--color-ink)] animate-scale-up"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="px-3 py-1.5 text-[10px] uppercase font-bold tracking-wider text-[var(--color-muted)] flex items-center justify-between">
+                      <span>Branch Context</span>
+                      <button
+                        type="button"
+                        onClick={() => setIsBranchMenuOpen(false)}
+                        className="p-1 text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+                      >
+                        <X size={13} />
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => { clearBranch(); setIsBranchMenuOpen(false); navigate('/branches'); }}
+                      className={clsx(
+                        'w-full min-h-[38px] flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition',
+                        !currentBranch ? 'bg-[var(--color-forest)] text-white' : 'hover:bg-[var(--color-surface)] text-[var(--color-ink)]'
+                      )}
+                    >
+                      <span className="flex items-center gap-2">
+                        <Globe size={14} /> All Branches
+                      </span>
+                      {!currentBranch && <CheckCircle2 size={13} />}
+                    </button>
+                    <div className="my-1 border-t border-[var(--color-line)]/60" />
+                    <div className="max-h-56 overflow-y-auto space-y-1">
+                      {branches.map((b) => (
+                        <button
+                          key={b.id}
+                          type="button"
+                          onClick={() => { selectBranch(b); setIsBranchMenuOpen(false); }}
+                          className={clsx(
+                            'w-full min-h-[38px] flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-left transition',
+                            currentBranch?.id === b.id ? 'bg-[var(--color-forest)] text-white' : 'hover:bg-[var(--color-surface)] text-[var(--color-ink)]'
+                          )}
+                        >
+                          <div className="min-w-0 pr-2">
+                            <div className="truncate font-bold">{b.name}</div>
+                            {b.location && (
+                              <div className={clsx('text-[10px] truncate', currentBranch?.id === b.id ? 'text-white/80' : 'text-[var(--color-muted)]')}>
+                                {b.location}
+                              </div>
+                            )}
+                          </div>
+                          {currentBranch?.id === b.id && <CheckCircle2 size={13} className="shrink-0" />}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="min-h-[36px] inline-flex items-center gap-1.5 rounded-xl border border-[#9fd2fb] bg-white/85 px-2.5 py-1 text-[11px] font-bold text-[#0b3556]">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <span>Fleet</span>
+              </div>
+            )}
+
+            {canCustomizeTheme && (
+              <button
+                type="button"
+                onClick={() => setIsThemeModalOpen(true)}
+                aria-label="Customize Store Theme"
+                className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-[var(--color-line)] bg-white text-[var(--color-forest)] hover:bg-[var(--color-surface)] shadow-2xs transition"
+                title="Customize Store Theme"
+              >
+                <Palette size={16} />
+              </button>
+            )}
+          </div>
+        </div>
+
         {/* Superadmin Active Store Space Mode Banner */}
         {user?.role === 'SUPERADMIN' && activeShopSpace && (
-          <div className="bg-gradient-to-r from-[#004b6b] via-[#006994] to-[#005a82] border-b border-sky-300/30 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-md z-30 shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className="bg-gradient-to-r from-[#004b6b] via-[#006994] to-[#005a82] border-b border-sky-300/30 text-white px-3 sm:px-4 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-md z-30 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
               <span className="w-2.5 h-2.5 rounded-full bg-sky-300 animate-pulse shrink-0" />
               <div className="flex items-center gap-1.5 font-bold text-xs sm:text-sm min-w-0">
                 <Building2 className="w-4 h-4 text-sky-200 shrink-0" />
-                <span className="text-sky-100">Active Store Space:</span>
+                <span className="hidden sm:inline text-sky-100">Active Store Space:</span>
                 <span className="text-white font-extrabold truncate">{activeShopSpace.name || 'Store'}</span>
-                <span className="text-[10px] font-mono text-white bg-white/15 px-1.5 py-0.5 rounded border border-white/25">
+                <span className="hidden xs:inline text-[10px] font-mono text-white bg-white/15 px-1.5 py-0.5 rounded border border-white/25">
                   {activeShopSpace.slug}
                 </span>
               </div>
@@ -714,7 +1132,7 @@ export default function Layout() {
               <button
                 type="button"
                 onClick={() => navigate('/superadmin')}
-                className="px-3 py-1.5 rounded-xl bg-white text-[#005a82] hover:bg-sky-50 text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white text-[#005a82] hover:bg-sky-50 text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
                 title="Return to global fleet dashboard"
               >
                 <ShieldCheck size={14} />
@@ -723,7 +1141,7 @@ export default function Layout() {
               <button
                 type="button"
                 onClick={handleExitStoreSpace}
-                className="px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
                 title="Exit store space and return to global fleet"
               >
                 <X size={14} />
@@ -732,20 +1150,15 @@ export default function Layout() {
             </div>
           </div>
         )}
-        {/* Floating Unhide Button for POS when sidebar is hidden or on small screens */}
-        {/* Floating Top Bar for POS (When sidebar is hidden or on small screens) */}
-        {isPOS && (
-          <div
-            className={clsx(
-              'fixed top-3 z-40 flex items-center gap-2',
-              isSidebarHidden ? 'left-3' : 'left-3 lg:hidden'
-            )}
-          >
+
+        {/* In-Flow Desktop Unhide Bar for POS when sidebar is hidden */}
+        {isPOS && isSidebarHidden && (
+          <div className="hidden lg:flex items-center gap-2 px-3.5 pt-2.5 pb-0.5 shrink-0 z-30">
             <button
               type="button"
               onClick={toggleSidebar}
-              className="flex items-center gap-1.5 rounded-xl border border-[var(--color-line)] bg-white/95 px-2.5 py-1.5 text-xs font-bold text-[var(--color-ink)] shadow-md backdrop-blur hover:bg-white hover:border-[var(--color-forest)] transition"
-              title={isSidebarHidden ? 'Unhide Sidebar' : 'Sidebar Menu'}
+              className="flex items-center gap-1.5 rounded-xl border border-[var(--color-line)] bg-white/95 px-2.5 py-1.5 text-xs font-bold text-[var(--color-ink)] shadow-2xs hover:bg-white hover:border-[var(--color-forest)] transition"
+              title="Unhide Sidebar"
             >
               <PanelLeftOpen size={14} className="text-[var(--color-forest)]" />
               <span>Menu</span>
@@ -755,7 +1168,7 @@ export default function Layout() {
               <button
                 type="button"
                 onClick={() => setIsThemeModalOpen(true)}
-                className="flex items-center gap-1.5 rounded-xl border border-[var(--color-line)] bg-white/95 px-2.5 py-1.5 text-xs font-bold text-[var(--color-ink)] shadow-md backdrop-blur hover:bg-white hover:border-[var(--color-forest)] transition cursor-pointer"
+                className="flex items-center gap-1.5 rounded-xl border border-[var(--color-line)] bg-white/95 px-2.5 py-1.5 text-xs font-bold text-[var(--color-ink)] shadow-2xs hover:bg-white hover:border-[var(--color-forest)] transition cursor-pointer"
                 title="Customize Store Theme"
               >
                 <Palette size={14} className="text-[var(--color-forest)]" />
@@ -769,21 +1182,21 @@ export default function Layout() {
                 <button
                   type="button"
                   onClick={() => setIsBranchMenuOpen((prev) => !prev)}
-                  className="flex items-center gap-1.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink)] px-2.5 py-1.5 text-xs font-bold shadow-md backdrop-blur hover:bg-[var(--color-surface-2)] transition cursor-pointer"
+                  className="flex items-center gap-1.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink)] px-2.5 py-1.5 text-xs font-bold shadow-2xs hover:bg-[var(--color-surface-2)] transition cursor-pointer"
                   title="Switch Branch Context"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-forest)] animate-pulse" />
                   <Building2 size={12} className="text-[var(--color-forest-readable)]" />
-                  <span className="max-w-[120px] truncate">
+                  <span className="max-w-[140px] truncate">
                     {currentBranch?.name || 'All Branches'}
                   </span>
                   <ChevronDown size={12} className="text-[var(--color-muted)]" />
                 </button>
               ) : (
-                <div className="flex items-center gap-1.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink)] px-2.5 py-1.5 text-xs font-bold shadow-md backdrop-blur">
+                <div className="flex items-center gap-1.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink)] px-2.5 py-1.5 text-xs font-bold shadow-2xs">
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-forest)]" />
                   <Building2 size={12} className="text-[var(--color-forest-readable)]" />
-                  <span className="max-w-[120px] truncate">
+                  <span className="max-w-[140px] truncate">
                     {currentBranch?.name || user?.branch_name || 'Main Branch'}
                   </span>
                 </div>
@@ -834,9 +1247,9 @@ export default function Layout() {
           </div>
         )}
 
-        {/* Non-POS Header Bar */}
+        {/* Desktop Non-POS Header Bar */}
         {!isPOS && (
-          <header className="flex items-center justify-between border-b border-[var(--color-line)] bg-white/90 px-5 py-4 backdrop-blur lg:px-8 shrink-0 shadow-2xs">
+          <header className="hidden lg:flex items-center justify-between border-b border-[var(--color-line)] bg-white/90 px-5 py-4 backdrop-blur lg:px-8 shrink-0 shadow-2xs">
             <div className="flex items-center gap-3">
               {isSidebarHidden && (
                 <button
@@ -996,7 +1409,7 @@ export default function Layout() {
           className={clsx(
             isPOS
               ? 'flex-1 p-2 sm:p-3 lg:p-3.5 overflow-hidden h-full max-h-full min-h-0 flex flex-col'
-              : 'px-4 py-6 lg:px-8 lg:py-8'
+              : 'px-3 py-4 sm:px-4 sm:py-6 lg:px-8 lg:py-8'
           )}
         >
           <Outlet />
@@ -1005,8 +1418,8 @@ export default function Layout() {
 
       {/* Change Password Modal */}
       {isPasswordModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md rounded-3xl border border-[var(--color-line)] bg-white p-6 sm:p-7 shadow-2xl animate-scale-up">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-sm animate-fade-in overflow-y-auto">
+          <div className="my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl border border-[var(--color-line)] bg-white p-5 sm:p-7 shadow-2xl animate-scale-up">
             <div className="flex items-center justify-between pb-4 border-b border-[var(--color-line)]">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-2xl bg-[var(--color-forest)]/10 flex items-center justify-center text-[var(--color-forest)]">

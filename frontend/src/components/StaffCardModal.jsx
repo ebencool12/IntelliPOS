@@ -115,10 +115,10 @@ export default function StaffCardModal({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in print:p-0 print:bg-white">
-        <div className="w-full max-w-md rounded-3xl border border-[var(--color-line)] bg-white p-6 shadow-2xl animate-scale-up print:border-none print:shadow-none print:p-0">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-sm animate-fade-in overflow-y-auto print:p-0 print:bg-white">
+        <div className="my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl border border-[var(--color-line)] bg-white p-5 sm:p-6 shadow-2xl animate-scale-up print:border-none print:shadow-none print:p-0 print:max-h-none print:overflow-visible">
           {/* Header with actions */}
-          <div className="flex items-center justify-between pb-4 border-b border-[var(--color-line)] print:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--color-line)] print:hidden">
             <div className="flex items-center gap-2">
               <div className="h-8 w-8 rounded-xl bg-[var(--color-forest)]/10 text-[var(--color-forest)] flex items-center justify-center font-bold">
                 <ShieldCheck size={16} />
@@ -162,7 +162,7 @@ export default function StaffCardModal({
           <div className="my-5 flex justify-center">
             <div
               ref={cardRef}
-              className="w-[340px] sm:w-[360px] rounded-3xl border-2 border-slate-300 bg-gradient-to-b from-white via-slate-50 to-slate-100 p-5 shadow-xl relative overflow-hidden print:shadow-none print:border-slate-800"
+              className="w-full max-w-[360px] rounded-3xl border-2 border-slate-300 bg-gradient-to-b from-white via-slate-50 to-slate-100 p-5 shadow-xl relative overflow-hidden print:shadow-none print:border-slate-800"
             >
               {/* Top Security Banner */}
               <div className={`absolute top-0 left-0 right-0 h-3 bg-gradient-to-r ${roleTheme.ribbon}`} />

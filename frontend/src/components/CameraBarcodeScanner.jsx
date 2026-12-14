@@ -359,8 +359,8 @@ export default function CameraBarcodeScanner({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-lg overflow-hidden rounded-3xl bg-neutral-900 border border-neutral-700/80 shadow-2xl text-white flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-fade-in overflow-y-auto">
+      <div className="relative my-auto w-full max-w-lg overflow-hidden rounded-3xl bg-neutral-900 border border-neutral-700/80 shadow-2xl text-white flex flex-col max-h-[92dvh]">
         {/* Header Bar */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800 bg-neutral-900/90 shrink-0">
           <div className="flex items-center gap-2.5">

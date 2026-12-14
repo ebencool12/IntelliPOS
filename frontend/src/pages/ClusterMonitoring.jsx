@@ -105,7 +105,7 @@ export default function ClusterMonitoring() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#eef7ff] via-[#f7fbff] to-[#dff0ff] p-4 sm:p-6 lg:p-8 space-y-6 pb-12 text-[#0b3556]">
+    <div className="min-h-[100dvh] bg-gradient-to-br from-[#eef7ff] via-[#f7fbff] to-[#dff0ff] p-4 sm:p-6 lg:p-8 space-y-6 pb-12 text-[#0b3556]">
       {/* Header Banner */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#bfe3ff] via-[#dff2ff] to-[#ffffff] p-6 md:p-8 border border-[#9fd2fb] shadow-md">
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/60 blur-3xl pointer-events-none" />
@@ -393,7 +393,7 @@ export default function ClusterMonitoring() {
 
             {/* Event Broker & Messaging Section */}
             <div className="pt-2">
-              <div className="text-xs font-semibold text-[#0b3556] mb-2 flex items-center justify-between">
+              <div className="text-xs font-semibold text-[#0b3556] mb-2 flex flex-wrap items-center justify-between gap-1.5">
                 <span>Distributed Message Broker (Kafka / RabbitMQ)</span>
                 <span className="text-[10px] font-mono text-[#0369a1] bg-[#dff1ff] border border-[#bae0ff] px-2 py-0.5 rounded">
                   {data?.messageBroker?.brokerType}

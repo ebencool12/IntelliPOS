@@ -235,7 +235,7 @@ export default function Login() {
   }
 
   return (
-    <div className="cube-login-page min-h-screen relative flex flex-col items-center justify-center px-4 py-12 overflow-x-hidden">
+    <div className="cube-login-page min-h-[100dvh] relative flex flex-col items-center justify-center px-5 py-8 sm:py-12 safe-pt safe-pb overflow-x-hidden">
       {/* Subtle Sea-Cyan Ambient Glow */}
       <div
         className="pointer-events-none absolute inset-0 opacity-45"
@@ -325,7 +325,7 @@ export default function Login() {
                     setResetSuccess('')
                     setStep('reset-password')
                   }}
-                  className="inline-flex items-center gap-1 text-sky-300 hover:text-white transition cursor-pointer"
+                  className="min-h-[38px] inline-flex items-center gap-1 text-sky-300 hover:text-white transition cursor-pointer"
                 >
                   <KeyRound size={12} />
                   <span>Reset Admin Password?</span>
@@ -335,7 +335,7 @@ export default function Login() {
                   <button
                     type="button"
                     onClick={() => setIsBioModalOpen(true)}
-                    className="inline-flex items-center gap-1 border border-white/20 bg-white/5 px-2.5 py-1 text-[10px] text-white/85 hover:border-[#00d4ff] hover:text-white transition cursor-pointer"
+                    className="min-h-[38px] inline-flex items-center gap-1 border border-white/20 bg-white/5 px-2.5 py-1.5 text-[10px] text-white/85 hover:border-[#00d4ff] hover:text-white transition cursor-pointer"
                     title="Face ID Login"
                   >
                     <Scan size={12} className="text-[#00d4ff]" />
@@ -344,7 +344,7 @@ export default function Login() {
                   <button
                     type="button"
                     onClick={() => setIsBioModalOpen(true)}
-                    className="inline-flex items-center gap-1 border border-white/20 bg-white/5 px-2.5 py-1 text-[10px] text-white/85 hover:border-[#00d4ff] hover:text-white transition cursor-pointer"
+                    className="min-h-[38px] inline-flex items-center gap-1 border border-white/20 bg-white/5 px-2.5 py-1.5 text-[10px] text-white/85 hover:border-[#00d4ff] hover:text-white transition cursor-pointer"
                     title="Fingerprint Login"
                   >
                     <Fingerprint size={12} className="text-[#00d4ff]" />
@@ -368,11 +368,10 @@ export default function Login() {
                         key={acc.role}
                         type="button"
                         onClick={() => handleSelectCredential(acc)}
-                        className={`text-left px-2.5 py-1.5 border text-[10px] transition cursor-pointer ${
-                          isSelected
+                        className={`min-h-[38px] text-left px-2.5 py-1.5 border text-[10px] transition cursor-pointer ${isSelected
                             ? 'border-[#00d4ff] bg-[#006994]/45 text-white'
                             : 'border-white/15 bg-white/[0.02] text-white/75 hover:border-white/40 hover:text-white'
-                        }`}
+                          }`}
                       >
                         <div className="font-bold truncate">{acc.role}</div>
                         <div className="text-[9px] text-white/55 truncate">{acc.badge}</div>
@@ -414,7 +413,7 @@ export default function Login() {
               </p>
             </div>
 
-            <div className="flex items-center justify-between gap-1.5 mb-6" onPaste={handleTotpPaste}>
+            <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-6" onPaste={handleTotpPaste}>
               {totpDigits.map((d, i) => (
                 <input
                   key={i}
@@ -425,11 +424,10 @@ export default function Login() {
                   value={d}
                   onChange={(e) => handleTotpInput(i, e.target.value)}
                   onKeyDown={(e) => handleTotpKeyDown(i, e)}
-                  className={`h-12 w-10 border text-center text-lg font-bold outline-none transition ${
-                    d
+                  className={`h-12 flex-1 max-w-[44px] min-w-0 border text-center text-lg font-bold outline-none transition ${d
                       ? 'border-[#00d4ff] bg-[#006994]/35 text-white'
                       : 'border-white/40 bg-white/5 text-white'
-                  } focus:border-[#00d4ff]`}
+                    } focus:border-[#00d4ff]`}
                 />
               ))}
             </div>

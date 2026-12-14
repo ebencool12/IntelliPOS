@@ -787,7 +787,7 @@ export default function Storeroom() {
               <Archive size={20} />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)]">
                   Storeroom & Warehouse
                 </h1>
@@ -804,7 +804,7 @@ export default function Storeroom() {
         </div>
 
         {/* Top Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={openAddProductModal}
@@ -920,11 +920,11 @@ export default function Storeroom() {
       </div>
 
       {/* Main Tabs */}
-      <div className="flex rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-1">
+      <div className="flex rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-1 overflow-x-auto no-scrollbar">
         <button
           type="button"
           onClick={() => setActiveTab('inventory')}
-          className={`flex-1 flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs sm:text-sm font-bold transition ${
+          className={`flex-1 shrink-0 whitespace-nowrap px-3 flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs sm:text-sm font-bold transition ${
             activeTab === 'inventory'
               ? 'bg-white text-[var(--color-forest-deep)] shadow-xs'
               : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
@@ -936,7 +936,7 @@ export default function Storeroom() {
         <button
           type="button"
           onClick={() => setActiveTab('transfers')}
-          className={`flex-1 flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs sm:text-sm font-bold transition ${
+          className={`flex-1 shrink-0 whitespace-nowrap px-3 flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs sm:text-sm font-bold transition ${
             activeTab === 'transfers'
               ? 'bg-white text-[var(--color-forest-deep)] shadow-xs'
               : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
@@ -1273,8 +1273,8 @@ export default function Storeroom() {
       {/* MODAL: TRANSFER STOCK BETWEEN STOREROOM AND FLOOR/POS                     */}
       {/* ========================================================================= */}
       {isTransferModalOpen && selectedProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white p-6 shadow-2xl border border-[var(--color-line)] text-[var(--color-ink)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fade-in overflow-y-auto">
+          <div className="relative my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[var(--color-line)] text-[var(--color-ink)]">
             <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-4 mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
@@ -1570,8 +1570,8 @@ export default function Storeroom() {
       {/* MODAL: DIRECT INTAKE OF BULK SHIPMENTS INTO STOREROOM                     */}
       {/* ========================================================================= */}
       {isIntakeModalOpen && intakeProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white p-6 shadow-2xl border border-[var(--color-line)] text-[var(--color-ink)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fade-in overflow-y-auto">
+          <div className="relative my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[var(--color-line)] text-[var(--color-ink)]">
             <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-4 mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
@@ -1815,8 +1815,8 @@ export default function Storeroom() {
       {/* MODAL: ADD / EDIT PRODUCT DIRECTLY AT STOREROOM                            */}
       {/* ========================================================================= */}
       {isProductModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in overflow-y-auto">
-          <div className="relative w-full max-w-2xl my-8 overflow-hidden rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-[var(--color-line)] text-[var(--color-ink)] max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fade-in overflow-y-auto">
+          <div className="relative my-auto w-full max-w-2xl overflow-hidden rounded-3xl bg-white p-5 sm:p-7 shadow-2xl border border-[var(--color-line)] text-[var(--color-ink)] max-h-[92dvh] flex flex-col">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-4 mb-5 shrink-0">
               <div className="flex items-center gap-3">
@@ -2220,7 +2220,7 @@ export default function Storeroom() {
       {/* ========================================================================= */}
       {isBulkModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-xs animate-fade-in overflow-y-auto">
-          <div className="relative w-full max-w-4xl my-6 overflow-hidden rounded-3xl bg-white p-5 sm:p-7 shadow-2xl border border-[var(--color-line)] text-[var(--color-ink)] max-h-[92vh] flex flex-col">
+          <div className="relative my-auto w-full max-w-4xl overflow-hidden rounded-3xl bg-white p-4 sm:p-7 shadow-2xl border border-[var(--color-line)] text-[var(--color-ink)] max-h-[92dvh] flex flex-col">
             {/* Modal Header */}
             <div className="flex items-start justify-between border-b border-[var(--color-line)] pb-4 mb-4 shrink-0">
               <div className="flex items-center gap-3">
@@ -2228,7 +2228,7 @@ export default function Storeroom() {
                   <Boxes size={24} />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-display text-xl sm:text-2xl font-bold">Bulk Add Items</h3>
                     <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-black text-amber-900 border border-amber-300">
                       {bulkEntryMode === 'carton' ? '📦 Wholesale Cartons & Bulk Packs' : '🔢 Individual Units Count'}
@@ -2615,7 +2615,7 @@ export default function Storeroom() {
                       <span>Paste Item Lines (from WhatsApp, Notes, or Excel)</span>
                     </label>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={downloadCsvTemplate}
@@ -2708,7 +2708,7 @@ Ideal Milk 160g, 72, 8.50`
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={closeBulkModal}

@@ -89,6 +89,8 @@ export function FourDSpaceCanvas({ walkPulseRef }) {
     if (canvas.parentElement) resizeObs?.observe(canvas.parentElement)
     else resizeObs?.observe(document.documentElement)
     window.addEventListener('resize', resize)
+    window.addEventListener('orientationchange', resize)
+    window.visualViewport?.addEventListener('resize', resize)
 
     let rafId = 0
     let lastNow = performance.now()
@@ -213,6 +215,8 @@ export function FourDSpaceCanvas({ walkPulseRef }) {
       window.cancelAnimationFrame(rafId)
       resizeObs?.disconnect()
       window.removeEventListener('resize', resize)
+      window.removeEventListener('orientationchange', resize)
+      window.visualViewport?.removeEventListener('resize', resize)
     }
   }, [walkPulseRef])
 
@@ -250,10 +254,13 @@ export default function StoreBlocksWalkthrough({
   const [activeIndex, setActiveIndex] = useState(0)
   const [cameraTilt, setCameraTilt] = useState({ rx: 0, ry: 0 })
   const [enteringId, setEnteringId] = useState(null)
-  const [viewportW, setViewportW] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth : 1280,
-  )
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    h: typeof window !== 'undefined' ? window.innerHeight : 720,
+  }))
   const wheelLockRef = useRef(0)
+  const touchStartRef = useRef(null)
+  const lastSwipeAtRef = useRef(0)
   const stageRef = useRef(null)
   const internalWalkPulseRef = useRef(0)
   const walkPulseRef = externalWalkPulseRef || internalWalkPulseRef
@@ -264,10 +271,19 @@ export default function StoreBlocksWalkthrough({
 
   useEffect(() => {
     function onResize() {
-      setViewportW(window.innerWidth || 1280)
+      setViewport({
+        w: window.innerWidth || 1280,
+        h: window.innerHeight || 720,
+      })
     }
     window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    window.addEventListener('orientationchange', onResize)
+    window.visualViewport?.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onResize)
+      window.visualViewport?.removeEventListener('resize', onResize)
+    }
   }, [])
 
   useEffect(() => {
@@ -370,6 +386,9 @@ export default function StoreBlocksWalkthrough({
   }, [count, items, onExit, safeIndex, stepBackward, stepForward, triggerOpen])
 
   function handleMouseMove(e) {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(hover: none)')?.matches) {
+      return
+    }
     const rect = e.currentTarget.getBoundingClientRect()
     if (!rect.width || !rect.height) return
     const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1
@@ -384,8 +403,35 @@ export default function StoreBlocksWalkthrough({
     setCameraTilt({ rx: 0, ry: 0 })
   }
 
+  function handleTouchStart(e) {
+    const touch = e.touches?.[0]
+    if (!touch) return
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY }
+  }
+
+  function handleTouchEnd(e) {
+    if (!touchStartRef.current || count <= 1) {
+      touchStartRef.current = null
+      return
+    }
+    const touch = e.changedTouches?.[0]
+    if (!touch) {
+      touchStartRef.current = null
+      return
+    }
+    const dx = touch.clientX - touchStartRef.current.x
+    const dy = touch.clientY - touchStartRef.current.y
+    touchStartRef.current = null
+    if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      lastSwipeAtRef.current = Date.now()
+      if (dx < 0) stepForward()
+      else stepBackward()
+    }
+  }
+
   function handleStageClick(e) {
     if (count <= 1) return
+    if (Date.now() - lastSwipeAtRef.current < 320) return
     const rect = e.currentTarget.getBoundingClientRect()
     if (!rect.width) return
     if (e.clientX - rect.left < rect.width / 2) {
@@ -395,14 +441,16 @@ export default function StoreBlocksWalkthrough({
     }
   }
 
-  const xScale = viewportW < 640 ? 0.38 : viewportW < 1024 ? 0.72 : 1
+  const isNarrow = viewport.w < 640
+  const isCompactHeight = viewport.h < 560
+  const xScale = isNarrow ? 0.38 : viewport.w < 1024 ? 0.72 : 1
 
   return (
     <div
       className={clsx(
-        'w-full h-screen overflow-hidden select-none',
+        'w-full h-[100dvh] overflow-hidden select-none',
         !transparentBg && 'bg-gradient-to-tr from-[#bfe6ff] via-[#e2f3ff] to-[#ffffff]',
-        mode === 'overlay' ? 'fixed inset-0 z-40 w-screen' : 'relative',
+        mode === 'overlay' ? 'fixed inset-0 z-40 w-full safe-px safe-pt safe-pb' : 'relative',
       )}
     >
       <style>{`
@@ -420,8 +468,9 @@ export default function StoreBlocksWalkthrough({
         <button
           type="button"
           onClick={onExit}
-          className="absolute top-4 right-4 z-50 w-10 h-10 rounded-full border border-[#89cff0] bg-white/90 text-[#0369a1] hover:bg-white backdrop-blur-md flex items-center justify-center transition shadow-lg cursor-pointer"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-50 w-11 h-11 rounded-full border border-[#89cff0] bg-white/90 text-[#0369a1] hover:bg-white backdrop-blur-md flex items-center justify-center transition shadow-lg cursor-pointer"
           title="Close corridor (Esc)"
+          aria-label="Close corridor"
         >
           <X className="w-5 h-5" />
         </button>
@@ -440,6 +489,8 @@ export default function StoreBlocksWalkthrough({
           tabIndex={0}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
           onClick={handleStageClick}
           className="relative z-10 w-full h-full overflow-hidden outline-none cursor-pointer"
         >
@@ -509,7 +560,9 @@ export default function StoreBlocksWalkthrough({
                 : isPassed
                   ? -480 * xScale
                   : (-130 + offset * 305) * xScale
-              const translateY = isEntering ? 40 : isPassed ? 140 : 36 - offset * 78
+              const translateY = isCompactHeight
+                ? (isEntering ? 20 : isPassed ? 80 : 10 - offset * 36)
+                : (isEntering ? 40 : isPassed ? 140 : 36 - offset * 78)
               const translateZ = isEntering ? 320 : isPassed ? 420 : -offset * 465
               const rotateY = isPassed ? -28 : -16 - offset * 2.5
               const rotateX = 2
@@ -530,7 +583,7 @@ export default function StoreBlocksWalkthrough({
                   }}
                   style={{
                     position: 'absolute',
-                    width: 'min(82%, 340px)',
+                    width: isCompactHeight ? 'min(84%, 420px)' : 'min(84%, 340px)',
                     zIndex,
                     opacity,
                     pointerEvents: isPassed ? 'none' : 'auto',
@@ -578,7 +631,12 @@ export default function StoreBlocksWalkthrough({
 
                     {/* Tall Monumental Transparent Baby Blue & White Pillar Front Facade */}
                     <div
-                      className="relative z-[2] min-h-[430px] sm:min-h-[480px] flex flex-col justify-between rounded-2xl border border-[#89cff0]/80 text-[#0b3556] p-5 sm:p-6 shadow-2xl overflow-hidden"
+                      className={clsx(
+                        'relative z-[2] flex flex-col justify-between rounded-2xl border border-[#89cff0]/80 text-[#0b3556] shadow-2xl overflow-hidden',
+                        isCompactHeight
+                          ? 'min-h-0 max-h-[calc(100dvh-52px)] p-3.5'
+                          : 'min-h-[360px] sm:min-h-[480px] max-h-[calc(100dvh-64px)] p-4 sm:p-6',
+                      )}
                       style={{
                         backgroundImage:
                           'linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(245, 251, 255, 0.48) 55%, rgba(227, 243, 255, 0.40) 100%)',
@@ -589,7 +647,7 @@ export default function StoreBlocksWalkthrough({
                       <div className="pointer-events-none absolute inset-y-5 right-2.5 w-[2px] rounded-full bg-[#89cff0]/45" />
 
                       {/* Top Crown: Pillar Plaque + Status */}
-                      <div className="relative z-10 space-y-4">
+                      <div className={clsx('relative z-10', isCompactHeight ? 'space-y-2' : 'space-y-3 sm:space-y-4')}>
                         <div className="flex items-center justify-between gap-2">
                           <div className="px-3 py-1.5 rounded-xl font-mono font-extrabold text-xs border border-[#89cff0] bg-[#dff1ff] text-[#0369a1] shadow-2xs">
                             PILLAR #{String(idx + 1).padStart(2, '0')}
@@ -618,23 +676,23 @@ export default function StoreBlocksWalkthrough({
 
                         {/* Prominent Store Title & Slug/Location */}
                         <div className="px-1">
-                          <h3 className="font-extrabold text-lg sm:text-xl leading-snug line-clamp-2 text-[#0b3556]">
+                          <h3 className={clsx('font-extrabold leading-snug line-clamp-2 text-[#0b3556]', isCompactHeight ? 'text-base' : 'text-lg sm:text-xl')}>
                             {title}
                           </h3>
-                          <p className="text-[11px] font-mono truncate mt-1 text-[#3b729c]">
+                          <p className="text-[11px] font-mono truncate mt-0.5 text-[#3b729c]">
                             {subtitle}
                           </p>
                         </div>
 
-                        {/* Stacked Vertical Metric Slabs */}
+                        {/* Stacked Vertical Metric Slabs (Side-by-Side in compact landscape height) */}
                         {(primaryMetric || secondaryMetric) && (
-                          <div className="space-y-2.5 pt-1">
+                          <div className={clsx(isCompactHeight ? 'grid grid-cols-2 gap-2 pt-0.5' : 'space-y-2.5 pt-1')}>
                             {primaryMetric && (
-                              <div className="rounded-xl p-3.5 border border-[#cde6fe]/80 bg-white/55">
+                              <div className={clsx('rounded-xl border border-[#cde6fe]/80 bg-white/55', isCompactHeight ? 'p-2.5' : 'p-3.5')}>
                                 <div className="text-[10px] font-semibold uppercase tracking-wider text-[#3b729c]">
                                   {primaryMetric.label}
                                 </div>
-                                <div className="text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate text-[#0284c7]">
+                                <div className={clsx('font-extrabold font-mono mt-0.5 truncate text-[#0284c7]', isCompactHeight ? 'text-sm' : 'text-base sm:text-lg')}>
                                   {primaryMetric.value}
                                 </div>
                                 {primaryMetric.sub && (
@@ -646,11 +704,11 @@ export default function StoreBlocksWalkthrough({
                             )}
 
                             {secondaryMetric && (
-                              <div className="rounded-xl p-3.5 border border-[#cde6fe]/80 bg-white/55">
+                              <div className={clsx('rounded-xl border border-[#cde6fe]/80 bg-white/55', isCompactHeight ? 'p-2.5' : 'p-3.5')}>
                                 <div className="text-[10px] font-semibold uppercase tracking-wider text-[#3b729c]">
                                   {secondaryMetric.label}
                                 </div>
-                                <div className="text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate text-[#0b3556]">
+                                <div className={clsx('font-extrabold font-mono mt-0.5 truncate text-[#0b3556]', isCompactHeight ? 'text-sm' : 'text-base sm:text-lg')}>
                                   {secondaryMetric.value}
                                 </div>
                                 {secondaryMetric.sub && (
@@ -665,9 +723,9 @@ export default function StoreBlocksWalkthrough({
                       </div>
 
                       {/* Pillar Pedestal Base / Portal Action Footer */}
-                      <div className="relative z-10 pt-3">
+                      <div className={clsx('relative z-10', isCompactHeight ? 'pt-2' : 'pt-3')}>
                         {isFront ? (
-                          <div className="pt-3 border-t border-[#cde6fe] flex flex-wrap items-center gap-2">
+                          <div className={clsx('border-t border-[#cde6fe] flex flex-wrap items-center gap-2', isCompactHeight ? 'pt-2' : 'pt-3')}>
                             <button
                               type="button"
                               onClick={(e) => {
@@ -684,7 +742,7 @@ export default function StoreBlocksWalkthrough({
                             {renderExtraActions && renderExtraActions(item)}
                           </div>
                         ) : (
-                          <div className="pt-3 border-t border-[#cde6fe] flex items-center justify-between text-[11px] font-semibold text-[#0284c7]">
+                          <div className={clsx('border-t border-[#cde6fe] flex items-center justify-between text-[11px] font-semibold text-[#0284c7]', isCompactHeight ? 'pt-2' : 'pt-3')}>
                             <span className="flex items-center gap-1.5">
                               <Layers className="w-3.5 h-3.5" />
                               {offset === 1 ? 'Next pillar · ~6ft ahead' : `${offset} pillars · ~${offset * 6}ft ahead`}
@@ -694,7 +752,7 @@ export default function StoreBlocksWalkthrough({
                         )}
 
                         {/* Heavy Baby-Blue Pillar Pedestal Plinth Lip */}
-                        <div className="mt-3 -mx-5 sm:-mx-6 -mb-5 sm:-mb-6 h-2.5 border-t border-[#89cff0]/80 bg-[#bfe3ff]/65" />
+                        <div className={clsx('border-t border-[#89cff0]/80 bg-[#bfe3ff]/65', isCompactHeight ? 'mt-2 -mx-3.5 -mb-3.5 h-2' : 'mt-3 -mx-4 sm:-mx-6 -mb-4 sm:-mb-6 h-2.5')} />
                       </div>
                     </div>
                   </div>

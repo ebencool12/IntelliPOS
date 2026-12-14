@@ -824,8 +824,8 @@ export default function Users() {
       {/* 3. DELETE / REMOVE STAFF CONFIRMATION MODAL                               */}
       {/* ========================================================================= */}
       {userToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-up">
-          <div className="w-full max-w-md rounded-3xl border border-[var(--color-line)] bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-fade-up overflow-y-auto">
+          <div className="my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl border border-[var(--color-line)] bg-white p-5 sm:p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--color-line)]">
               <div className="flex items-center gap-2 text-rose-600 font-display text-lg font-bold">
                 <AlertCircle className="h-5 w-5" />
@@ -883,8 +883,8 @@ export default function Users() {
       {/* 4. PROMPT USER TO CHANGE PASSWORD / CREDENTIALS MODAL                      */}
       {/* ========================================================================= */}
       {createdUserNotice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-up">
-          <div className="w-full max-w-md rounded-3xl border border-[var(--color-line)] bg-white p-6 sm:p-7 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-fade-up overflow-y-auto">
+          <div className="my-auto w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl border border-[var(--color-line)] bg-white p-5 sm:p-7 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--color-line)]">
               <div className="flex items-center gap-2.5">
                 <div className="h-10 w-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-800">

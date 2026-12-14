@@ -272,7 +272,7 @@ export default function ThemeCustomizerModal({ isOpen, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
-      <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl border border-[var(--color-line)] bg-white shadow-2xl overflow-hidden animate-scale-up">
+      <div className="relative my-auto w-full max-w-4xl max-h-[92dvh] flex flex-col rounded-3xl border border-[var(--color-line)] bg-white shadow-2xl overflow-hidden animate-scale-up">
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-[var(--color-line)] px-6 py-4 bg-[var(--color-surface)] shrink-0">
           <div className="flex items-center gap-3">
